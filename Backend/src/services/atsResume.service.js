@@ -1,35 +1,51 @@
 const Groq = require("groq-sdk");
 const { z } = require("zod");
 
+const stringArray = z.preprocess(
+  (value) => {
+    if (typeof value === "string") {
+      return value.trim() ? [value.trim()] : [];
+    }
+
+    return value ?? [];
+  },
+  z.array(z.string())
+);
+
 const atsResumeSchema = z.object({
   fullName: z.string().default(""),
-  contact: z.array(z.string()).default([]),
+  contact: stringArray.default([]),
   headline: z.string().default(""),
   summary: z.string().default(""),
-  skills: z.array(z.string()).default([]),
+
+  skills: stringArray.default([]),
+
   experience: z.array(
     z.object({
       role: z.string().default(""),
       company: z.string().default(""),
       dates: z.string().default(""),
-      bullets: z.array(z.string()).default([]),
-    }),
+      bullets: stringArray.default([]),
+    })
   ).default([]),
+
   education: z.array(
     z.object({
       degree: z.string().default(""),
       institution: z.string().default(""),
       dates: z.string().default(""),
-      details: z.array(z.string()).default([]),
-    }),
+      details: stringArray.default([]),
+    })
   ).default([]),
+
   projects: z.array(
     z.object({
       name: z.string().default(""),
-      bullets: z.array(z.string()).default([]),
-    }),
+      bullets: stringArray.default([]),
+    })
   ).default([]),
-  certifications: z.array(z.string()).default([]),
+
+  certifications: stringArray.default([]),
 });
 
 async function generateAtsResume({ resume, selfDescription, jobDescription }) {
@@ -45,8 +61,21 @@ employers, dates, degrees, achievements, skills, or certifications. Rephrase and
 relevant facts, but do not claim experience or qualifications the candidate did not provide.
 Use empty strings and empty arrays for information that is not available.
 
-Return a JSON object with exactly these fields:
+Return a valid JSON object with exactly these fields:
 fullName, contact, headline, summary, skills, experience, education, projects, certifications.
+
+STRICT OUTPUT REQUIREMENTS:
+- contact MUST always be an array of strings, never a single string.
+- Example: ["email@example.com", "+91 9876543210", "linkedin.com/in/example"]
+- If contact information is unavailable, return [].
+- skills MUST be an array of strings.
+- experience MUST be an array of objects containing role, company, dates, bullets.
+- education MUST be an array of objects containing degree, institution, dates, details.
+- projects MUST be an array of objects containing name and bullets.
+- certifications MUST be an array of strings.
+- Never return null for any field.
+- Follow the exact field names and data types.
+
 Each experience item must have role, company, dates, bullets.
 Each education item must have degree, institution, dates, details.
 Each project item must have name and bullets.

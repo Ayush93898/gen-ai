@@ -11,7 +11,8 @@ const serializeInterviewReport = (report) => {
 
   return {
     ...data,
-    behavioralQuestions: data.behavioralQuestions ?? data.behavioralQuestion ?? [],
+    behavioralQuestions:
+      data.behavioralQuestions ?? data.behavioralQuestion ?? [],
     preparationPlan: data.preparationPlan ?? data.preparationPlans ?? [],
   };
 };
@@ -29,7 +30,8 @@ const generateInterviewReportController = async (req, res) => {
 
     if (!jobDescription || jobDescription.length > 5000) {
       return res.status(400).json({
-        message: "Job description is required and must be 5000 characters or fewer",
+        message:
+          "Job description is required and must be 5000 characters or fewer",
       });
     }
 
@@ -50,7 +52,9 @@ const generateInterviewReportController = async (req, res) => {
       const extension = req.file.originalname.toLowerCase().split(".").pop();
       if (extension === "pdf") {
         if (req.file.buffer.toString("ascii", 0, 5) !== "%PDF-") {
-          return res.status(400).json({ message: "Uploaded file is not a valid PDF" });
+          return res
+            .status(400)
+            .json({ message: "Uploaded file is not a valid PDF" });
         }
 
         const pdf = new PDFParse({ data: req.file.buffer });
@@ -59,24 +63,31 @@ const generateInterviewReportController = async (req, res) => {
           resumeText = pdfData.text?.trim() || "";
         } catch (error) {
           console.warn("Resume PDF could not be parsed:", error.message);
-          return res.status(400).json({ message: "Uploaded PDF could not be read" });
+          return res
+            .status(400)
+            .json({ message: "Uploaded PDF could not be read" });
         } finally {
           await pdf.destroy();
         }
       } else {
         try {
-          const docxData = await mammoth.extractRawText({ buffer: req.file.buffer });
+          const docxData = await mammoth.extractRawText({
+            buffer: req.file.buffer,
+          });
           resumeText = docxData.value.trim();
         } catch (error) {
           console.warn("Resume DOCX could not be parsed:", error.message);
-          return res.status(400).json({ message: "Uploaded DOCX could not be read" });
+          return res
+            .status(400)
+            .json({ message: "Uploaded DOCX could not be read" });
         }
       }
     }
 
     if (!resumeText && !selfDescription) {
       return res.status(400).json({
-        message: "The uploaded resume contains no readable text; provide a self-description instead",
+        message:
+          "The uploaded resume contains no readable text; provide a self-description instead",
       });
     }
 
@@ -89,7 +100,9 @@ const generateInterviewReportController = async (req, res) => {
       });
     } catch (error) {
       console.error("Interview report AI request failed:", error.message);
-      return res.status(502).json({ message: "Interview report generation failed" });
+      return res
+        .status(502)
+        .json({ message: "Interview report generation failed" });
     }
 
     const interviewReport = await interviewReportModel.create({
@@ -143,7 +156,9 @@ async function getInterviewReportByIdController(req, res) {
     });
   } catch (error) {
     console.error("getInterviewReportByIdController error:", error);
-    return res.status(500).json({ message: "Failed to fetch interview report" });
+    return res
+      .status(500)
+      .json({ message: "Failed to fetch interview report" });
   }
 }
 
@@ -162,7 +177,9 @@ async function getAllInterviewReportsController(req, res) {
     });
   } catch (error) {
     console.error("getAllInterviewReportsController error:", error);
-    return res.status(500).json({ message: "Failed to fetch interview reports" });
+    return res
+      .status(500)
+      .json({ message: "Failed to fetch interview reports" });
   }
 }
 
@@ -196,32 +213,42 @@ async function generateResumePdfController(req, res) {
         console.error("ATS resume generation failed:", error.message);
         if (error.message === "GROQ_API_KEY is not configured") {
           return res.status(503).json({
-            message: "Resume generation is unavailable because the AI service is not configured on the server.",
+            message:
+              "Resume generation is unavailable because the AI service is not configured on the server.",
           });
         }
         if (error.status === 401 || error.status === 403) {
           return res.status(503).json({
-            message: "Resume generation is unavailable because the AI service rejected the server credentials.",
+            message:
+              "Resume generation is unavailable because the AI service rejected the server credentials.",
           });
         }
         if (error.status === 429) {
           return res.status(503).json({
-            message: "The AI service is temporarily rate-limited. Please try again shortly.",
+            message:
+              "The AI service is temporarily rate-limited. Please try again shortly.",
           });
         }
         if (error instanceof SyntaxError || error.name === "ZodError") {
           return res.status(502).json({
-            message: "The AI service returned an invalid resume format. Please try again.",
+            message:
+              "The AI service returned an invalid resume format. Please try again.",
           });
         }
         return res.status(502).json({
-          message: "Resume content generation failed. Check the backend logs and try again.",
+          message:
+            "Resume content generation failed. Check the backend logs and try again.",
         });
       }
 
       await report.save();
     }
-
+    // temp
+    console.log(
+      "Generated ATS Resume:",
+      JSON.stringify(report.atsResume, null, 2),
+    );
+    // temp
     const pdf = await generateResumePdf(report.atsResume);
     if (!pdf?.length) {
       return res.status(500).json({ message: "Failed to generate resume PDF" });
