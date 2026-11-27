@@ -282,14 +282,19 @@ const renderResumeHtml = (resume) => {
 
 async function generateResumePdf(resume) {
   const { default: puppeteer } = await import("puppeteer");
-
-  const browser = await puppeteer.launch({
+  const launchOptions = {
     headless: true,
-    args:
-      process.platform === "win32"
-        ? []
-        : ["--no-sandbox", "--disable-setuid-sandbox"],
-  });
+    args: [],
+  };
+
+  if (process.platform !== "win32") {
+    const { default: chromium } = await import("@sparticuz/chromium");
+    launchOptions.args = chromium.args;
+    launchOptions.executablePath = await chromium.executablePath();
+    launchOptions.defaultViewport = chromium.defaultViewport;
+  }
+
+  const browser = await puppeteer.launch(launchOptions);
 
   try {
     const page = await browser.newPage();
