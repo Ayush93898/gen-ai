@@ -5,8 +5,9 @@ const tokenBlacklistModel = require("../models/blacklist.model");
 
 const authCookieOptions = {
   httpOnly: true,
-  sameSite: "lax",
-  secure: process.env.NODE_ENV === "production",
+  secure: true,
+  sameSite: "none",
+  path: "/",
 };
 
 /**
