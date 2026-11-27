@@ -3,56 +3,91 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const tokenBlacklistModel = require("../models/blacklist.model");
 
+const authCookieOptions = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production",
+};
+
 /**
  * @name registerUserController
  * @description Register a new user
  * @access Public
  */
 const registerUserController = async (req, res) => {
-  const { username, email, password } = req.body;
+  const username =
+    typeof req.body?.username === "string" ? req.body.username.trim() : "";
+  const email =
+    typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  const password =
+    typeof req.body?.password === "string" ? req.body.password : "";
+
   if (!username || !email || !password) {
     return res.status(400).json({
       message: "Please provide username, email and password",
     });
   }
 
-  const isUserAlreadyExists = await userModel.findOne({
-    $or: [{ email }, { username }],
-  });
-
-  if (isUserAlreadyExists) {
+  if (username.length < 3 || username.length > 30) {
     return res.status(400).json({
-      message: "Account already exists with this email address and password",
+      message: "Username must be between 3 and 30 characters",
     });
   }
 
-  // hash the password
-  const hash = await bcrypt.hash(password, 10);
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    return res.status(400).json({
+      message: "Please provide a valid email address",
+    });
+  }
 
-  // create user with that hash-passowrd
-  const user = await userModel.create({
-    username,
-    email,
-    password: hash,
-  });
+  if (password.length < 8) {
+    return res.status(400).json({
+      message: "Password must be at least 8 characters",
+    });
+  }
 
-  const token = jwt.sign(
-    { id: user._id, username: user.username }, // payload
-    process.env.JWT_SECRET,
-    { expiresIn: "1d" },
-  );
+  try {
+    const isUserAlreadyExists = await userModel.findOne({
+      $or: [{ email }, { username }],
+    });
 
-  // now set this token in cookies
-  res.cookie("token", token);
+    if (isUserAlreadyExists) {
+      return res.status(409).json({
+        message: "An account already exists with this email or username",
+      });
+    }
 
-  res.status(201).json({
-    message: "User registered successfully",
-    user: {
-      id: user._id,
-      username: user.username,
-      email: user.email,
-    },
-  });
+    const hash = await bcrypt.hash(password, 10);
+    const user = await userModel.create({ username, email, password: hash });
+    const token = jwt.sign(
+      { id: user._id, username: user.username },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" },
+    );
+
+    res.cookie("token", token, {
+      ...authCookieOptions,
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
+    return res.status(201).json({
+      message: "User registered successfully",
+      user: {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "An account already exists with this email or username",
+      });
+    }
+
+    console.error("registerUserController error:", error.message);
+    return res.status(500).json({ message: "Registration failed" });
+  }
 };
 
 /**
@@ -61,39 +96,45 @@ const registerUserController = async (req, res) => {
  * @access Public
  */
 const loginUserController = async (req, res) => {
-  const { email, password } = req.body;
-  const user = await userModel.findOne({ email });
+  const email =
+    typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  const password =
+    typeof req.body?.password === "string" ? req.body.password : "";
 
-  if (!user) {
-    return res.status(400).json({
-      message: "Invalid email or password",
-    });
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email and password are required" });
   }
 
-  const isPasswordValid = await bcrypt.compare(password, user.password);
-  if (!isPasswordValid) {
-    return res.status(400).json({
-      message: "Invalid email or username",
+  try {
+    const user = await userModel.findOne({ email });
+
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+
+    const token = jwt.sign(
+      { id: user._id, username: user.username },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" },
+    );
+
+    res.cookie("token", token, {
+      ...authCookieOptions,
+      maxAge: 24 * 60 * 60 * 1000,
     });
+
+    return res.status(200).json({
+      message: "User logged in successfully",
+      user: {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    console.error("loginUserController error:", error.message);
+    return res.status(500).json({ message: "Login failed" });
   }
-
-  const token = jwt.sign(
-    { id: user._id, username: user.username },
-    process.env.JWT_SECRET,
-    { expiresIn: "1d" },
-  );
-
-  // now set this token in cookies
-  res.cookie("token", token);
-
-  res.status(200).json({
-    message: "user logged in successfully",
-    user: {
-      id: user._id,
-      username: user.username,
-      email: user.email,
-    },
-  });
 };
 
 /**
@@ -110,10 +151,11 @@ const logoutUserController = async (req, res) => {
     }
 
     // clear the cookie
-    res.clearCookie("token");
+    res.clearCookie("token", authCookieOptions);
     res.status(200).json({ message: "User logged out successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Logout failed", error: error.message });
+    console.error("logoutUserController error:", error.message);
+    res.status(500).json({ message: "Logout failed" });
   }
 };
 
@@ -134,7 +176,9 @@ const getMeController = async (req, res) => {
     res.status(200).json({
       message: "User details fetched successfully",
       user: {
-        name: user.username,
+        id: user._id,
+        username: user.username,
+        email: user.email,
       },
     });
   } catch (error) {

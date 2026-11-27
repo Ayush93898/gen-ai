@@ -5,6 +5,8 @@
 
 import { useAuth } from "../hooks/useAuth";
 import { Navigate } from "react-router";
+import Brand from "../../../components/Brand";
+import SiteFooter from "../../../components/SiteFooter";
 
 const Protected = ({ children }) => {
   const { loading, user } = useAuth();
@@ -12,9 +14,15 @@ const Protected = ({ children }) => {
 
   if (loading) {
     return (
-      <main>
-        <h1>Loading....</h1>
-      </main>
+      <div className="protected-loading">
+        <header><Brand /></header>
+        <main role="status">
+          <span className="protected-loading__spinner" aria-hidden="true" />
+          <h1>Restoring your session</h1>
+          <p>One moment while we check your sign-in.</p>
+        </main>
+        <SiteFooter />
+      </div>
     );
   }
 

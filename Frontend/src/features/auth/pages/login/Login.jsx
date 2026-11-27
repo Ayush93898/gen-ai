@@ -1,123 +1,73 @@
 import { Link, useNavigate } from "react-router";
 import { useState } from "react";
-import "./login.scss";
-
+import AuthLayout from "../../components/AuthLayout";
 import { useAuth } from "../../hooks/useAuth";
+import "../../style/auth.scss";
 
 export default function Login() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const { loading, handleLogin } = useAuth();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError("");
 
     try {
       await handleLogin({ email, password });
-      navigate('/')
-    } catch (err) {
-      setError(err?.response?.data?.message || "Invalid email or password.");
+      navigate("/", { replace: true });
+    } catch (loginError) {
+      setError(loginError?.message || "Invalid email or password.");
     }
   };
 
-  if (loading) {
-    return (
-      <main className="login-page">
-        <p className="login-loading">Loading...</p>
-      </main>
-    );
-  }
-
   return (
-    <main className="login-page">
-      <section className="login-card">
-        <header className="login-header">
-          <h1>Welcome back</h1>
-          <p>Log in to continue to your account.</p>
-        </header>
-
-        <form onSubmit={handleSubmit} className="login-form" noValidate={false}>
-          {error && (
-            <div className="form-error" role="alert">
-              <svg
-                className="form-error__icon"
-                viewBox="0 0 20 20"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="10"
-                  cy="10"
-                  r="8.25"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M10 5.75v5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-                <circle cx="10" cy="13.75" r="0.9" fill="currentColor" />
-              </svg>
-              <span>{error}</span>
-            </div>
-          )}
-
-          <div className="form-group">
-            <label htmlFor="email">Email address</label>
-            <input
-              className={error ? "has-error" : ""}
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error) setError("");
-              }}
-              id="email"
-              name="email"
-              type="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <div className="label-row">
-              <label htmlFor="password">Password</label>
-              <Link to="/forgot-password" className="forgot-link">
-                Forgot?
-              </Link>
-            </div>
-            <input
-              className={error ? "has-error" : ""}
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (error) setError("");
-              }}
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              required
-            />
-          </div>
-
-          <button type="submit" className="login-button">
-            Log in
-          </button>
-        </form>
-
-        <p className="register-prompt">
-          Don't have an account? <Link to="/register">Create one</Link>
-        </p>
-      </section>
-    </main>
+    <AuthLayout
+      eyebrow="Welcome back"
+      title="Pick up where you left off."
+      description="Sign in to continue building a more confident interview plan."
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
+        {error && <p className="auth-error" role="alert">{error}</p>}
+        <div className="auth-field">
+          <label htmlFor="login-email">Email address</label>
+          <input
+            id="login-email"
+            autoComplete="email"
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              if (error) setError("");
+            }}
+            required
+          />
+        </div>
+        <div className="auth-field">
+          <label htmlFor="login-password">Password</label>
+          <input
+            id="login-password"
+            autoComplete="current-password"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              if (error) setError("");
+            }}
+            required
+          />
+        </div>
+        <button className="auth-submit" type="submit" disabled={loading} aria-busy={loading}>
+          {loading && <span className="button-spinner" aria-hidden="true" />}
+          {loading ? "Signing in..." : "Sign in"}
+          {!loading && <span aria-hidden="true">→</span>}
+        </button>
+      </form>
+      <p className="auth-switch">New to Prepwise? <Link to="/register">Create an account</Link></p>
+    </AuthLayout>
   );
 }

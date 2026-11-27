@@ -1,6 +1,7 @@
 const express = require('express');
 const cookieParser = require('cookie-parser')
 const cors = require('cors')
+const multer = require('multer')
 
 const app = express();
 
@@ -12,13 +13,52 @@ const interviewRouter = require('./routes/interview.routes')
 app.use(express.json());
 app.use(cookieParser());
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174",
+    process.env.FRONTEND_URL,
+].filter(Boolean);
+
 app.use(cors({
-    origin:"http://localhost:5174",
-    credentials:true // as cookies se data handle karna hoga
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+    },
+    credentials: true,
+    exposedHeaders: ["Content-Disposition", "Content-Length", "Content-Type"],
 }))
 
 /* Using all the routes here */
 app.use("/api/auth",authRouter)
 app.use("/api/interview",interviewRouter)
+
+app.use((error, req, res, next) => {
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    if (error instanceof multer.MulterError) {
+        const message = error.code === "LIMIT_FILE_SIZE"
+            ? "Resume file must be 3 MB or smaller"
+            : "Invalid resume upload";
+        return res.status(400).json({ message });
+    }
+
+    const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 500
+        ? error.status
+        : 500;
+    if (status === 500) {
+        console.error("Unhandled request error:", error.message);
+    }
+
+    return res.status(status).json({
+        message: status === 400 ? error.message : "Request failed",
+    });
+});
 
 module.exports = app

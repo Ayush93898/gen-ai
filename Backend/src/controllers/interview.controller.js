@@ -1,37 +1,102 @@
 const { PDFParse } = require("pdf-parse");
+const mammoth = require("mammoth");
+const mongoose = require("mongoose");
 const generateInterviewReport = require("../services/ai.service");
+const generateAtsResume = require("../services/atsResume.service");
 const interviewReportModel = require("../models/interviewReport.model");
+const generateResumePdf = require("../services/resumePdf.service");
+
+const serializeInterviewReport = (report) => {
+  const data = report.toObject ? report.toObject() : report;
+
+  return {
+    ...data,
+    behavioralQuestions: data.behavioralQuestions ?? data.behavioralQuestion ?? [],
+    preparationPlan: data.preparationPlan ?? data.preparationPlans ?? [],
+  };
+};
 
 const generateInterviewReportController = async (req, res) => {
   try {
-    const { selfDescription, jobDescription } = req.body;
+    const selfDescription =
+      typeof req.body?.selfDescription === "string"
+        ? req.body.selfDescription.trim()
+        : "";
+    const jobDescription =
+      typeof req.body?.jobDescription === "string"
+        ? req.body.jobDescription.trim()
+        : "";
 
-    if (!req.file || !req.file.buffer) {
+    if (!jobDescription || jobDescription.length > 5000) {
       return res.status(400).json({
-        message: "Resume PDF is required",
+        message: "Job description is required and must be 5000 characters or fewer",
       });
     }
 
-    if (!selfDescription || !jobDescription) {
+    if (selfDescription.length > 10000) {
       return res.status(400).json({
-        message: "selfDescription and jobDescription are required",
+        message: "Self-description must be 10000 characters or fewer",
       });
     }
 
-    const pdf = new PDFParse({ data: req.file.buffer });
-    const pdfData = await pdf.getText();
-    const resumeText = pdfData.text?.trim() || "";
+    if (!req.file?.buffer && !selfDescription) {
+      return res.status(400).json({
+        message: "Provide either a PDF/DOCX resume or a self-description",
+      });
+    }
 
-    const interviewReportByAi = await generateInterviewReport({
-      resume: resumeText,
-      selfDescription,
-      jobDescription,
-    });
+    let resumeText = "";
+    if (req.file?.buffer) {
+      const extension = req.file.originalname.toLowerCase().split(".").pop();
+      if (extension === "pdf") {
+        if (req.file.buffer.toString("ascii", 0, 5) !== "%PDF-") {
+          return res.status(400).json({ message: "Uploaded file is not a valid PDF" });
+        }
+
+        const pdf = new PDFParse({ data: req.file.buffer });
+        try {
+          const pdfData = await pdf.getText();
+          resumeText = pdfData.text?.trim() || "";
+        } catch (error) {
+          console.warn("Resume PDF could not be parsed:", error.message);
+          return res.status(400).json({ message: "Uploaded PDF could not be read" });
+        } finally {
+          await pdf.destroy();
+        }
+      } else {
+        try {
+          const docxData = await mammoth.extractRawText({ buffer: req.file.buffer });
+          resumeText = docxData.value.trim();
+        } catch (error) {
+          console.warn("Resume DOCX could not be parsed:", error.message);
+          return res.status(400).json({ message: "Uploaded DOCX could not be read" });
+        }
+      }
+    }
+
+    if (!resumeText && !selfDescription) {
+      return res.status(400).json({
+        message: "The uploaded resume contains no readable text; provide a self-description instead",
+      });
+    }
+
+    let interviewReportByAi;
+    try {
+      interviewReportByAi = await generateInterviewReport({
+        resume: resumeText,
+        selfDescription,
+        jobDescription,
+      });
+    } catch (error) {
+      console.error("Interview report AI request failed:", error.message);
+      return res.status(502).json({ message: "Interview report generation failed" });
+    }
 
     const interviewReport = await interviewReportModel.create({
       user: req.user.id,
       resume: resumeText,
       selfDescription,
+      title: interviewReportByAi.title,
       jobDescription,
       matchScore: interviewReportByAi.matchScore,
       technicalQuestions: interviewReportByAi.technicalQuestions,
@@ -42,16 +107,142 @@ const generateInterviewReportController = async (req, res) => {
 
     return res.status(201).json({
       message: "Interview report generated successfully",
-      interviewReport,
+      interviewReport: serializeInterviewReport(interviewReport),
     });
   } catch (error) {
-    console.error("generateInterviewReportController error:", error);
+    console.error("generateInterviewReportController error:", error.message);
 
     return res.status(500).json({
       message: "Failed to generate interview report",
-      error: error.message,
     });
   }
 };
 
-module.exports = { generateInterviewReportController };
+/**
+ * @description Controller to get interview report by interviewId.
+ */
+async function getInterviewReportByIdController(req, res) {
+  const { interviewId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(interviewId)) {
+    return res.status(400).json({ message: "Invalid interview report ID" });
+  }
+
+  try {
+    const report = await interviewReportModel.findOne({
+      _id: interviewId,
+      user: req.user.id,
+    });
+
+    if (!report) {
+      return res.status(404).json({ message: "Interview report not found" });
+    }
+
+    return res.status(200).json({
+      message: "Interview report fetched successfully",
+      interviewReport: serializeInterviewReport(report),
+    });
+  } catch (error) {
+    console.error("getInterviewReportByIdController error:", error);
+    return res.status(500).json({ message: "Failed to fetch interview report" });
+  }
+}
+
+/**
+ * @description Controller to get all interview reports of logged in user.
+ */
+async function getAllInterviewReportsController(req, res) {
+  try {
+    const reports = await interviewReportModel
+      .find({ user: req.user.id })
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      message: "Interview reports fetched successfully",
+      interviewReports: reports.map(serializeInterviewReport),
+    });
+  } catch (error) {
+    console.error("getAllInterviewReportsController error:", error);
+    return res.status(500).json({ message: "Failed to fetch interview reports" });
+  }
+}
+
+/**
+ * @description Controller to generate resume PDF based on user self description, resume and job description.
+ */
+async function generateResumePdfController(req, res) {
+  const { interviewReportId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(interviewReportId)) {
+    return res.status(400).json({ message: "Invalid interview report ID" });
+  }
+
+  try {
+    const report = await interviewReportModel.findOne({
+      _id: interviewReportId,
+      user: req.user.id,
+    });
+
+    if (!report) {
+      return res.status(404).json({ message: "Interview report not found" });
+    }
+
+    if (!report.atsResume) {
+      try {
+        report.atsResume = await generateAtsResume({
+          resume: report.resume || "",
+          selfDescription: report.selfDescription || "",
+          jobDescription: report.jobDescription,
+        });
+      } catch (error) {
+        console.error("ATS resume generation failed:", error.message);
+        if (error.message === "GROQ_API_KEY is not configured") {
+          return res.status(503).json({
+            message: "Resume generation is unavailable because the AI service is not configured on the server.",
+          });
+        }
+        if (error.status === 401 || error.status === 403) {
+          return res.status(503).json({
+            message: "Resume generation is unavailable because the AI service rejected the server credentials.",
+          });
+        }
+        if (error.status === 429) {
+          return res.status(503).json({
+            message: "The AI service is temporarily rate-limited. Please try again shortly.",
+          });
+        }
+        if (error instanceof SyntaxError || error.name === "ZodError") {
+          return res.status(502).json({
+            message: "The AI service returned an invalid resume format. Please try again.",
+          });
+        }
+        return res.status(502).json({
+          message: "Resume content generation failed. Check the backend logs and try again.",
+        });
+      }
+
+      await report.save();
+    }
+
+    const pdf = await generateResumePdf(report.atsResume);
+    if (!pdf?.length) {
+      return res.status(500).json({ message: "Failed to generate resume PDF" });
+    }
+
+    res.set({
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="resume-${interviewReportId}.pdf"`,
+      "Content-Length": pdf.length,
+      "Cache-Control": "no-store",
+    });
+    return res.send(pdf);
+  } catch (error) {
+    console.error("generateResumePdfController error:", error.message);
+    return res.status(500).json({ message: "Failed to generate resume PDF" });
+  }
+}
+
+module.exports = {
+  generateInterviewReportController,
+  getInterviewReportByIdController,
+  getAllInterviewReportsController,
+  generateResumePdfController,
+};

@@ -139,7 +139,10 @@ ${jobDescription}
       throw new Error("GROQ_API_KEY is not configured");
     }
 
-    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+    const groq = new Groq({
+      apiKey: process.env.GROQ_API_KEY,
+      timeout: 60000,
+    });
     const response = await groq.chat.completions.create({
       model: "openai/gpt-oss-120b",
       messages: [{ role: "user", content: prompt }],
@@ -153,7 +156,7 @@ ${jobDescription}
 
     return interviewReportSchema.parse(JSON.parse(content));
   } catch (error) {
-    console.error("Interview report generation failed:", error);
+    console.error("Interview report generation failed:", error.message);
     throw error;
   }
 }
