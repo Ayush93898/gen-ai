@@ -17,9 +17,10 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## Deployment
 
-Set `VITE_API_URL` in the frontend hosting provider to the backend's public origin
-(for example, `https://api.example.com`, without `/api`). Vite embeds this value
-at build time, so rebuild and redeploy the frontend after changing it. The
+Production builds default to the deployed backend origin in `.env.production`.
+You can override it with `VITE_API_URL` in the frontend hosting provider, using
+the backend's public origin without `/api`. Vite embeds this value at build
+time, so rebuild and redeploy the frontend after changing it. The
 development-only default is `http://localhost:3000`; production does not fall
 back to a visitor's localhost.
 
