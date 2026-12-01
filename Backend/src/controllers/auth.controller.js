@@ -3,10 +3,14 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const tokenBlacklistModel = require("../models/blacklist.model");
 
+const isProduction =
+  process.env.NODE_ENV === "production" ||
+  process.env.FRONTEND_URL?.startsWith("https://") === true;
+
 const authCookieOptions = {
   httpOnly: true,
-  secure: true,
-  sameSite: "none",
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
   path: "/",
 };
 

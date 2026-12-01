@@ -11,7 +11,7 @@ export const useAuth = () => {
     throw new Error("useAuth must be used inside AuthProvider");
   }
   
-  const { user, setUser, loading, setLoading } = context;
+  const { user, setUser, loading, setLoading, restoreError, restoreSession } = context;
 
   const handleLogin = async ({ email, password }) => {
     setLoading(true); // mtlb jub tak login hora hai, tab tak loading screen dikhao
@@ -71,5 +71,5 @@ export const useAuth = () => {
     }
   };
 
-  return { user, loading, handleLogin, handleLogout, handleRegister };
+  return { user, loading, restoreError, restoreSession, handleLogin, handleLogout, handleRegister };
 };

@@ -4,6 +4,9 @@ const cors = require('cors')
 const multer = require('multer')
 
 const app = express();
+const isProduction =
+    process.env.NODE_ENV === "production" ||
+    process.env.FRONTEND_URL?.startsWith("https://") === true;
 
 /* requrie all the routes here */
 const authRouter = require('./routes/auth.routes');
@@ -13,11 +16,15 @@ const interviewRouter = require('./routes/interview.routes')
 app.use(express.json());
 app.use(cookieParser());
 
-const allowedOrigins = [
+const developmentOrigins = [
     "http://localhost:5173",
     "http://localhost:5174",
     "http://127.0.0.1:5173",
     "http://127.0.0.1:5174",
+];
+
+const allowedOrigins = [
+    ...(isProduction ? [] : developmentOrigins),
     process.env.FRONTEND_URL,
 ].filter(Boolean);
 
@@ -32,6 +39,13 @@ app.use(cors({
     credentials: true,
     exposedHeaders: ["Content-Disposition", "Content-Length", "Content-Type"],
 }))
+
+app.get("/", (req, res) => {
+    res.status(200).json({
+        status: "ok",
+        message: "Backend is running",
+    });
+});
 
 /* Using all the routes here */
 app.use("/api/auth",authRouter)

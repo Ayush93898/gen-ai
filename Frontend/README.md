@@ -14,3 +14,17 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## Deployment
+
+Set `VITE_API_URL` in the frontend hosting provider to the backend's public origin
+(for example, `https://api.example.com`, without `/api`). Vite embeds this value
+at build time, so rebuild and redeploy the frontend after changing it. The
+development-only default is `http://localhost:3000`; production does not fall
+back to a visitor's localhost.
+
+Set the backend's `FRONTEND_URL` to the exact deployed frontend origin so its
+credentialed CORS requests are allowed. Production auth cookies use
+`SameSite=None; Secure` for separate frontend/backend sites, and the backend
+allows only the configured frontend origin in production. A custom shared
+domain is preferable if a browser blocks third-party cookies.
