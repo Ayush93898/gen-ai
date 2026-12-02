@@ -3,6 +3,7 @@ import {
   generateInterviewReport,
   getInterviewReportById,
   generateResumePdf,
+  evaluateInterviewAnswer as evaluateInterviewAnswerRequest,
 } from "../services/interview.api";
 import { useCallback, useContext } from "react";
 import { InterviewContext } from "../interview.context.js";
@@ -49,9 +50,6 @@ export const useInterview = () => {
       const response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile });
       setReport(response.interviewReport);
       return response.interviewReport;
-    } catch (error) {
-      console.error("Failed to generate interview report:", error);
-      throw error;
     } finally {
       setIsGenerating(false);
     }
@@ -63,9 +61,6 @@ export const useInterview = () => {
       const response = await getInterviewReportById(interviewId);
       setReport(response.interviewReport);
       return response.interviewReport;
-    } catch (error) {
-      console.error("Failed to fetch interview report:", error);
-      throw error;
     } finally {
       setIsLoadingReport(false);
     }
@@ -77,9 +72,6 @@ export const useInterview = () => {
       const response = await getAllInterviewReports();
       setReports(response.interviewReports);
       return response.interviewReports;
-    } catch (error) {
-      console.error("Failed to fetch interview reports:", error);
-      throw error;
     } finally {
       setIsLoadingReports(false);
     }
@@ -102,13 +94,26 @@ export const useInterview = () => {
       link.remove();
     } catch (error) {
       const message = await getApiErrorMessage(error, "Could not download the resume.");
-      console.error("Failed to generate resume PDF:", error);
       throw new Error(message, { cause: error });
     } finally {
       if (objectUrl) {
         window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 30000);
       }
       setIsDownloadingResume(false);
+    }
+  };
+
+  const evaluateAnswer = async ({ signal, ...payload }) => {
+    try {
+      const response = await evaluateInterviewAnswerRequest({ ...payload, signal });
+      if (!response?.feedback) {
+        throw new Error("The server returned an empty answer evaluation.");
+      }
+      return response.feedback;
+    } catch (error) {
+      if (error.code === "ERR_CANCELED") throw error;
+      const message = await getApiErrorMessage(error, "Could not evaluate this answer.");
+      throw new Error(message, { cause: error });
     }
   };
 
@@ -124,5 +129,6 @@ export const useInterview = () => {
     getReportById,
     getReports,
     getResumePdf,
+    evaluateAnswer,
   };
 };

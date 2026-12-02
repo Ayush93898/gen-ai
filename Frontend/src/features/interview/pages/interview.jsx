@@ -4,6 +4,9 @@ import Brand from "../../../components/Brand";
 import SiteFooter from "../../../components/SiteFooter";
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import { useInterview } from "../hooks/useInterview.js";
+import AnswerCoach from "../components/AnswerCoach.jsx";
+import MockInterview from "../components/MockInterview.jsx";
+import PrepPack from "../components/PrepPack.jsx";
 import "../style/interview.scss";
 
 const NAV_ITEMS = [
@@ -24,8 +27,9 @@ const NAV_ITEMS = [
   },
 ];
 
-function QuestionCard({ item, index, sectionId }) {
+function QuestionCard({ item, index, sectionId, interviewId, onEvaluate }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isPracticing, setIsPracticing] = useState(false);
   const answerId = `${sectionId}-answer-${index}`;
 
   return (
@@ -55,6 +59,25 @@ function QuestionCard({ item, index, sectionId }) {
             <section>
               <span className="answer-label answer-label--model">Example answer</span>
               <p>{item.answer}</p>
+            </section>
+          )}
+          {sectionId === "behavioral" && (
+            <section>
+              <button
+                className="practice-answer-button"
+                type="button"
+                aria-expanded={isPracticing}
+                onClick={() => setIsPracticing((open) => !open)}
+              >
+                {isPracticing ? "Close answer practice" : "Practice answer"}
+              </button>
+              {isPracticing && (
+                <AnswerCoach
+                  interviewId={interviewId}
+                  questionIndex={index}
+                  onEvaluate={onEvaluate}
+                />
+              )}
             </section>
           )}
         </div>
@@ -91,7 +114,8 @@ const Interview = () => {
   const [activeNav, setActiveNav] = useState("technical");
   const [actionFeedback, setActionFeedback] = useState({ reportId: null, error: "", success: "" });
   const [reportError, setReportError] = useState({ reportId: null, message: "" });
-  const { report, getReportById, isLoadingReport, isDownloadingResume, getResumePdf } = useInterview();
+  const [isMockInterviewOpen, setIsMockInterviewOpen] = useState(false);
+  const { report, getReportById, isLoadingReport, isDownloadingResume, getResumePdf, evaluateAnswer } = useInterview();
   const { handleLogout } = useAuth();
   const { interviewId } = useParams();
   const navigate = useNavigate();
@@ -121,6 +145,20 @@ const Interview = () => {
       setActionFeedback({ reportId: interviewId, error: error.message || "Could not download the resume.", success: "" });
     } finally {
       downloadLock.current = false;
+    }
+  };
+
+  const handlePrintPrepPack = () => {
+    const previousTitle = document.title;
+    const printTitle = `${currentReport.title || "PrepWise"} - Prep Pack`
+      .replace(/[\\/:*?"<>|]/g, "-")
+      .slice(0, 120);
+
+    document.title = printTitle;
+    try {
+      window.print();
+    } finally {
+      document.title = previousTitle;
     }
   };
 
@@ -182,22 +220,48 @@ const Interview = () => {
           <h1>{currentReport.title || "Interview preparation plan"}</h1>
           <p>Review your questions, understand focus areas, and work through your preparation roadmap.</p>
         </div>
-        <button
-          className="download-button"
-          type="button"
-          onClick={handleDownloadResume}
-          disabled={isDownloadingResume}
-          aria-busy={isDownloadingResume}
-        >
-          {isDownloadingResume ? <span className="button-spinner" aria-hidden="true" /> : (
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v3h16v-3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          )}
-          {isDownloadingResume ? "Preparing PDF..." : "Download resume"}
-        </button>
+        <div className="results-titlebar__actions">
+          <button
+            className="mock-interview-button"
+            type="button"
+            onClick={handlePrintPrepPack}
+          >
+            Print prep pack
+          </button>
+          <button
+            className="mock-interview-button"
+            type="button"
+            onClick={() => setIsMockInterviewOpen(true)}
+            disabled={!technicalQuestions.length && !behavioralQuestions.length}
+          >
+            Start mock interview
+          </button>
+          <button
+            className="download-button"
+            type="button"
+            onClick={handleDownloadResume}
+            disabled={isDownloadingResume}
+            aria-busy={isDownloadingResume}
+          >
+            {isDownloadingResume ? <span className="button-spinner" aria-hidden="true" /> : (
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v3h16v-3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            )}
+            {isDownloadingResume ? "Preparing PDF..." : "Download resume"}
+          </button>
+        </div>
       </div>
 
       {currentActionFeedback.error && <p className="results-alert" role="alert">{currentActionFeedback.error}</p>}
       {currentActionFeedback.success && <p className="results-success" role="status">{currentActionFeedback.success}</p>}
+      {isMockInterviewOpen && (
+        <MockInterview
+          interviewId={interviewId}
+          report={currentReport}
+          onClose={() => setIsMockInterviewOpen(false)}
+          onEvaluate={evaluateAnswer}
+        />
+      )}
+      <PrepPack report={currentReport} />
 
       <main className="results-layout">
         <nav className="results-nav" aria-label="Interview plan sections">
@@ -247,7 +311,14 @@ const Interview = () => {
             behavioralQuestions.length ? (
               <div className="question-list">
                 {behavioralQuestions.map((question, index) => (
-                  <QuestionCard key={`behavioral-${index}`} item={question} index={index} sectionId="behavioral" />
+                  <QuestionCard
+                    key={`behavioral-${index}`}
+                    item={question}
+                    index={index}
+                    sectionId="behavioral"
+                    interviewId={interviewId}
+                    onEvaluate={evaluateAnswer}
+                  />
                 ))}
               </div>
             ) : <EmptySection>No behavioral questions were included in this report.</EmptySection>

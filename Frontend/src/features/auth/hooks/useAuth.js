@@ -32,9 +32,6 @@ export const useAuth = () => {
       setUser(loggedInUser);
 
       return loggedInUser;
-    } catch (error) {
-      console.error("Login failed:", error);
-      throw error;
     } finally {
       setLoading(false);
     }
@@ -49,9 +46,6 @@ export const useAuth = () => {
       setUser(registeredUser);
 
       return registeredUser;
-    } catch (error) {
-      console.error("Registration failed:", error);
-      throw error;
     } finally {
       setLoading(false);
     }
@@ -63,9 +57,6 @@ export const useAuth = () => {
       await logout();
       setUser(null);
       return true;
-    } catch (error) {
-      console.error("Logout failed:", error);
-      throw error;
     } finally {
       setLoading(false);
     }

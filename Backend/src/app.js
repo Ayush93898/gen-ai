@@ -34,7 +34,9 @@ app.use(cors({
             return callback(null, true);
         }
 
-        return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+        const error = new Error("Origin is not allowed by CORS");
+        error.status = 403;
+        return callback(error);
     },
     credentials: true,
     exposedHeaders: ["Content-Disposition", "Content-Length", "Content-Type"],

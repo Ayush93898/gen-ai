@@ -14,7 +14,6 @@ export const AuthProvider = ({ children }) => {
         setRestoreError(null);
       })
       .catch((error) => {
-        console.error("Failed to restore the authentication session:", error);
         setRestoreError(error);
       })
       .finally(() => setLoading(false));

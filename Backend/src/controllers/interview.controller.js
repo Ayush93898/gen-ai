@@ -5,6 +5,15 @@ const generateInterviewReport = require("../services/ai.service");
 const generateAtsResume = require("../services/atsResume.service");
 const interviewReportModel = require("../models/interviewReport.model");
 const generateResumePdf = require("../services/resumePdf.service");
+const { z } = require("zod");
+const { evaluateStarAnswer, evaluateMockAnswer } = require("../services/answerFeedback.service");
+
+const answerFeedbackRequestSchema = z.object({
+  mode: z.enum(["star", "mock"]),
+  questionType: z.enum(["technical", "behavioral"]),
+  questionIndex: z.number().int().min(0).max(49),
+  answer: z.string().trim().min(1).max(6000),
+});
 
 const serializeInterviewReport = (report) => {
   const data = report.toObject ? report.toObject() : report;
@@ -155,7 +164,7 @@ async function getInterviewReportByIdController(req, res) {
       interviewReport: serializeInterviewReport(report),
     });
   } catch (error) {
-    console.error("getInterviewReportByIdController error:", error);
+    console.error("getInterviewReportByIdController error:", error.message);
     return res
       .status(500)
       .json({ message: "Failed to fetch interview report" });
@@ -176,10 +185,80 @@ async function getAllInterviewReportsController(req, res) {
       interviewReports: reports.map(serializeInterviewReport),
     });
   } catch (error) {
-    console.error("getAllInterviewReportsController error:", error);
+    console.error("getAllInterviewReportsController error:", error.message);
     return res
       .status(500)
       .json({ message: "Failed to fetch interview reports" });
+  }
+}
+
+async function evaluateAnswerController(req, res) {
+  const { interviewId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(interviewId)) {
+    return res.status(400).json({ message: "Invalid interview report ID" });
+  }
+
+  const parsedRequest = answerFeedbackRequestSchema.safeParse(req.body);
+  if (!parsedRequest.success) {
+    return res.status(400).json({
+      message: "Provide a valid question type, question index, mode, and answer (up to 6000 characters)",
+    });
+  }
+
+  const { mode, questionType, questionIndex, answer } = parsedRequest.data;
+  if (mode === "star" && questionType !== "behavioral") {
+    return res.status(400).json({ message: "STAR coaching is available for behavioral questions only" });
+  }
+
+  try {
+    const report = await interviewReportModel.findOne({
+      _id: interviewId,
+      user: req.user.id,
+    });
+    if (!report) {
+      return res.status(404).json({ message: "Interview report not found" });
+    }
+
+    const questions = questionType === "technical"
+      ? report.technicalQuestions
+      : report.behavioralQuestions ?? report.behavioralQuestion;
+    const question = questions?.[questionIndex];
+    if (!question) {
+      return res.status(400).json({ message: "Question was not found in this report" });
+    }
+
+    const feedback = mode === "star"
+      ? await evaluateStarAnswer({
+        question: question.question,
+        intention: question.intention || "",
+        roleTitle: report.title || "",
+        answer,
+      })
+      : await evaluateMockAnswer({
+        question: question.question,
+        intention: question.intention || "",
+        referenceAnswer: question.answer || "",
+        roleTitle: report.title || "",
+        jobDescription: report.jobDescription || "",
+        answer,
+      });
+
+    return res.status(200).json({ message: "Answer evaluated successfully", feedback });
+  } catch (error) {
+    console.error("evaluateAnswerController error:", error.message);
+    if (error.code === "AI_NOT_CONFIGURED") {
+      return res.status(503).json({ message: "AI answer evaluation is not configured on the server" });
+    }
+    if (error.status === 429) {
+      return res.status(503).json({ message: "AI evaluation is temporarily rate-limited. Please try again shortly." });
+    }
+    if (error.status === 401 || error.status === 403) {
+      return res.status(503).json({ message: "AI evaluation is unavailable because the server credentials were rejected" });
+    }
+    if (error instanceof SyntaxError || error.name === "ZodError") {
+      return res.status(502).json({ message: "AI evaluation returned an invalid response. Please try again." });
+    }
+    return res.status(502).json({ message: "Answer evaluation failed. Please try again." });
   }
 }
 
@@ -243,12 +322,6 @@ async function generateResumePdfController(req, res) {
 
       await report.save();
     }
-    // temp
-    console.log(
-      "Generated ATS Resume:",
-      JSON.stringify(report.atsResume, null, 2),
-    );
-    // temp
     const pdf = await generateResumePdf(report.atsResume);
     if (!pdf?.length) {
       return res.status(500).json({ message: "Failed to generate resume PDF" });
@@ -271,5 +344,6 @@ module.exports = {
   generateInterviewReportController,
   getInterviewReportByIdController,
   getAllInterviewReportsController,
+  evaluateAnswerController,
   generateResumePdfController,
 };

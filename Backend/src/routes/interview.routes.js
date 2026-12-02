@@ -40,6 +40,17 @@ interviewRouter.get(
 );
 
 /**
+ * @route POST /api/interview/report/:interviewId/answer-feedback
+ * @description Evaluate a report question answer for STAR coaching or mock interview practice.
+ * @access Private
+ */
+interviewRouter.post(
+  "/report/:interviewId/answer-feedback",
+  authMiddleware.authUserMiddleware,
+  interviewController.evaluateAnswerController,
+);
+
+/**
  * @route POST /api/interview/resume/pdf/:interviewReportId
  * @description generate resume pdf on the basis of user self description, resume content and job description.
  * @access private

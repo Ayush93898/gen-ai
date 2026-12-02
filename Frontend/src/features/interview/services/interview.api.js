@@ -45,6 +45,17 @@ export const getAllInterviewReports = async () => {
     return response.data
 }
 
+export const evaluateInterviewAnswer = async ({ interviewId, mode, questionType, questionIndex, answer, signal }) => {
+    const response = await api.post(`/api/interview/report/${interviewId}/answer-feedback`, {
+        mode,
+        questionType,
+        questionIndex,
+        answer,
+    }, { signal })
+
+    return response.data
+}
+
 
 /**
  * @description Service to generate resume pdf based on user self description, resume content and job description.

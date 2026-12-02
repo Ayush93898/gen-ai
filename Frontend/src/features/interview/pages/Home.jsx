@@ -5,6 +5,7 @@ import SiteFooter from "../../../components/SiteFooter";
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import { useInterview } from "../hooks/useInterview.js";
 import LoadingExperience from "../components/LoadingExperience.jsx";
+import DashboardOverview from "../components/DashboardOverview.jsx";
 import "../style/home.scss";
 
 const MAX_FILE_SIZE = 3 * 1024 * 1024;
@@ -146,6 +147,11 @@ const Home = () => {
               <span>Thoughtful preparation<br />starts with context.</span>
             </div>
           </section>
+
+          <DashboardOverview
+            reports={reports}
+            onOpenReport={(reportId) => navigate(`/interview/${reportId}`)}
+          />
 
           <form className="workspace-card" onSubmit={handleGenerateReport}>
             <div className="workspace-card__heading">

@@ -1,0 +1,5 @@
+"phase","profile","vus","averageProcessCpuPercent","peakWorkingSetMb","peakPrivateMemoryMb"
+"baseline","read-api","1","0.06","110.55","148.48"
+"baseline","read-api","5","0.28","126.68","182.73"
+"baseline","read-api","10","0.4","142.7","187.21"
+"baseline","read-api","25","0.78","151.14","191.2"
