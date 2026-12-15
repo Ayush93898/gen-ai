@@ -1,6 +1,8 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import Brand from "../../../components/Brand";
 import SiteFooter from "../../../components/SiteFooter";
+import { usePageReveal } from "../../../utils/motion";
 
 const faqItems = [
   {
@@ -153,6 +155,13 @@ function NotFoundContent() {
 }
 
 export default function InfoPage({ page }) {
+  const pageRef = useRef(null);
+  usePageReveal(pageRef, [page]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [page]);
+
   const isFaq = page === "faq";
   const isContact = page === "contact";
   const content = pageContent[page];
@@ -170,16 +179,16 @@ export default function InfoPage({ page }) {
       : content?.intro || "Return to the Prepwise workspace.";
 
   return (
-    <div className="info-page page-enter">
+    <div ref={pageRef} className="info-page page-enter">
       <PageHeader />
       <main className="info-main">
-        <header className="info-hero">
+        <header className="info-hero" data-animate="reveal">
           <span className="eyebrow"><span className="eyebrow__dot" />{eyebrow}</span>
           <h1>{title}</h1>
           <p>{intro}</p>
         </header>
 
-        <div className="info-content">
+        <div className="info-content" data-animate="reveal">
           {isNotFound ? (
             <NotFoundContent />
           ) : isFaq ? (

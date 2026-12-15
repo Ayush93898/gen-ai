@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import Brand from "../../../components/Brand";
 import SiteFooter from "../../../components/SiteFooter";
 import { usePageReveal } from "../../../utils/motion";
@@ -8,6 +8,10 @@ const NeuralField = lazy(() => import("../../../components/NeuralField"));
 export default function AuthLayout({ eyebrow, title, description, children }) {
   const pageRef = useRef(null);
   usePageReveal(pageRef, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
 
   return (
     <div ref={pageRef} className="auth-page page-enter">

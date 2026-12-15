@@ -55,6 +55,21 @@ function MockInterview({ interviewId, report, onClose, onEvaluate }) {
   const requestController = useRef(null);
   const isMounted = useRef(true);
 
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onClose?.();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
+
   const availableQuestions = useMemo(
     () => getAvailableQuestions(report, questionType),
     [report, questionType],

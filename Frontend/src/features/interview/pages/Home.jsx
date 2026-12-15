@@ -49,6 +49,21 @@ const Home = () => {
   usePageReveal(pageRef, []);
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  useEffect(() => {
+    if (!error) return;
+    const target = !jobDescription.trim()
+      ? document.getElementById("job-description")
+      : document.querySelector(".workspace-error, [role='alert']");
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (target && typeof target.focus === "function" && target.tagName === "TEXTAREA") {
+      target.focus({ preventScroll: true });
+    }
+  }, [error, jobDescription]);
+
+  useEffect(() => {
     getReports().catch((loadError) => {
       setReportsError(loadError.response?.data?.message || loadError.message || "Could not load interview plans.");
     });

@@ -47,8 +47,12 @@
     text-wrap: balance;
 
     span {
-      color: #ff83b0;
-      background: linear-gradient(110deg, #ff9bc2, #ff4d91 65%, #e83c7c);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #a78bfa;
+      background: linear-gradient(110deg, #c4b5fd, #8B5CF6 55%, #22D3EE);
       background-clip: text;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -74,7 +78,7 @@
   color: var(--color-muted);
   background: linear-gradient(
     120deg,
-    rgba(255, 77, 145, 0.055),
+    rgba(139, 92, 246, 0.055),
     rgba(255, 255, 255, 0.018)
   );
   border: 1px solid var(--color-border);
@@ -82,8 +86,8 @@
   transition: border-color 220ms ease, background 220ms ease;
 
   &:hover {
-    border-color: rgba(255, 77, 145, 0.28);
-    background: rgba(255, 77, 145, 0.065);
+    border-color: rgba(139, 92, 246, 0.28);
+    background: rgba(139, 92, 246, 0.065);
   }
 
   span {
@@ -118,15 +122,15 @@
   transition: border-color 250ms ease, box-shadow 250ms ease;
 
   &:hover {
-    border-color: rgba(255, 77, 145, 0.2);
+    border-color: rgba(139, 92, 246, 0.2);
     box-shadow:
       0 34px 90px rgba(0, 0, 0, 0.42),
-      0 0 35px rgba(255, 77, 145, 0.045);
+      0 0 35px rgba(139, 92, 246, 0.045);
   }
 }
 
 .auth-card__eyebrow {
-  color: #ff8bb7;
+  color: #a78bfa;
   font-size: 0.76rem;
   font-weight: 750;
   letter-spacing: 0.12em;
@@ -191,11 +195,11 @@
     }
 
     &:focus {
-      border-color: rgba(255, 77, 145, 0.8);
+      border-color: rgba(139, 92, 246, 0.8);
       background: rgba(7, 7, 11, 0.72);
       box-shadow:
-        0 0 0 4px rgba(255, 77, 145, 0.11),
-        0 0 20px rgba(255, 77, 145, 0.055);
+        0 0 0 4px rgba(139, 92, 246, 0.11),
+        0 0 20px rgba(139, 92, 246, 0.055);
     }
   }
 }
@@ -261,7 +265,7 @@
   text-align: center;
 
   a {
-    color: #ff8bb7;
+    color: #a78bfa;
     font-weight: 700;
     text-decoration: none;
     transition: color 180ms ease;

@@ -7,6 +7,7 @@ import { useInterview } from "../hooks/useInterview.js";
 import AnswerCoach from "../components/AnswerCoach.jsx";
 import MockInterview from "../components/MockInterview.jsx";
 import PrepPack from "../components/PrepPack.jsx";
+import { usePageReveal } from "../../../utils/motion";
 import "../style/interview.scss";
 
 const NAV_ITEMS = [
@@ -120,7 +121,13 @@ const Interview = () => {
   const { interviewId } = useParams();
   const navigate = useNavigate();
   const downloadLock = useRef(false);
+  const pageRef = useRef(null);
   const currentReport = report?._id === interviewId ? report : null;
+  usePageReveal(pageRef, [currentReport?._id]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [interviewId]);
   const currentReportError = reportError.reportId === interviewId ? reportError.message : "";
   const currentActionFeedback = actionFeedback.reportId === interviewId ? actionFeedback : { error: "", success: "" };
 
@@ -205,7 +212,7 @@ const Interview = () => {
   const activeSection = NAV_ITEMS.find((item) => item.id === activeNav);
 
   return (
-    <div className="results-shell page-enter">
+    <div ref={pageRef} className="results-shell page-enter">
       <header className="results-topbar">
         <Brand />
         <div className="results-topbar__actions">
@@ -214,7 +221,7 @@ const Interview = () => {
         </div>
       </header>
 
-      <div className="results-titlebar">
+      <div className="results-titlebar" data-animate="reveal">
         <div>
           <span className="eyebrow"><span className="eyebrow__dot" /> Your interview strategy</span>
           <h1>{currentReport.title || "Interview preparation plan"}</h1>

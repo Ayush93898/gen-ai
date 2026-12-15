@@ -43,7 +43,7 @@
   &:hover {
     color: #ff9dbf;
     background: var(--color-accent-soft);
-    border-color: rgba(255, 77, 145, 0.28);
+    border-color: rgba(139, 92, 246, 0.28);
   }
 }
 
@@ -71,7 +71,15 @@
     font-weight: 620;
 
     span {
-      color: #ff83b0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #a78bfa;
+      background: linear-gradient(110deg, #c4b5fd, #8B5CF6 55%, #22D3EE);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
   }
 
@@ -133,7 +141,7 @@
 }
 
 .step-label {
-  color: #ff8bb7;
+  color: #a78bfa;
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.11em;
@@ -193,9 +201,9 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  color: #ff8bb7;
-  background: rgba(255, 77, 145, 0.09);
-  border: 1px solid rgba(255, 77, 145, 0.14);
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.09);
+  border: 1px solid rgba(139, 92, 246, 0.14);
   border-radius: 11px;
 
   svg {
@@ -240,9 +248,9 @@
   }
 
   &:focus {
-    border-color: rgba(255, 77, 145, 0.68);
+    border-color: rgba(139, 92, 246, 0.68);
     background: rgba(6, 6, 10, 0.7);
-    box-shadow: 0 0 0 4px rgba(255, 77, 145, 0.08);
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.08);
   }
 }
 
@@ -287,13 +295,13 @@
 
   &:focus-within {
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 4px rgba(255, 77, 145, 0.1);
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
   }
 
   &--dragging {
-    background: rgba(255, 77, 145, 0.09);
+    background: rgba(139, 92, 246, 0.09);
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 4px rgba(255, 77, 145, 0.1);
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
   }
 
   &--selected {
@@ -330,7 +338,7 @@
 
   &:hover .dropzone__icon {
     transform: translateY(-3px);
-    background: rgba(255, 77, 145, 0.16);
+    background: rgba(139, 92, 246, 0.16);
   }
 
   &:focus-visible {
@@ -348,7 +356,7 @@
   display: grid;
   place-items: center;
   color: #ff83b0;
-  background: rgba(255, 77, 145, 0.1);
+  background: rgba(139, 92, 246, 0.1);
   border-radius: 12px;
   transition: transform 180ms var(--ease-out), background 180ms ease;
 
@@ -547,7 +555,7 @@
     height: 16px;
     display: grid;
     place-items: center;
-    color: #ff8bb7;
+    color: #a78bfa;
     border: 1px solid rgba(255, 139, 183, 0.4);
     border-radius: 50%;
     font-size: 0.62rem;
@@ -585,7 +593,7 @@
     font-size: 0.74rem;
     line-height: 1.5;
 
-    span { color: #ff8bb7; }
+    span { color: #a78bfa; }
   }
 }
 
@@ -681,7 +689,7 @@
   &:hover {
     transform: translateY(-2px);
     background: rgba(255, 255, 255, 0.045);
-    border-color: rgba(255, 77, 145, 0.3);
+    border-color: rgba(139, 92, 246, 0.3);
   }
 }
 
@@ -691,7 +699,7 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  color: #ff8bb7;
+  color: #a78bfa;
   background: var(--color-accent-soft);
   border-radius: 11px;
 }

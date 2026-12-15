@@ -172,7 +172,7 @@
     font-size: 0.74rem;
     line-height: 1.7;
 
-    &:focus { border-color: rgba(255, 77, 145, 0.68); }
+    &:focus { border-color: rgba(139, 92, 246, 0.68); }
     &:disabled { opacity: 0.7; }
     &::placeholder { color: #77737f; }
   }
@@ -210,7 +210,7 @@
 }
 
 .mock-session__type {
-  color: #ff8bb7;
+  color: #a78bfa;
   font-size: 0.63rem;
   font-weight: 680;
   letter-spacing: 0.08em;
@@ -351,8 +351,8 @@
   justify-items: center;
   padding: 19px;
   text-align: center;
-  background: rgba(255, 77, 145, 0.055);
-  border: 1px solid rgba(255, 77, 145, 0.14);
+  background: rgba(139, 92, 246, 0.055);
+  border: 1px solid rgba(139, 92, 246, 0.14);
   border-radius: 14px;
 
   > span { color: var(--color-muted); font-size: 0.7rem; }

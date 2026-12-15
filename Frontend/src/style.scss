@@ -44,6 +44,10 @@
   box-sizing: border-box;
 }
 
+[id] {
+  scroll-margin-top: 96px;
+}
+
 html {
   min-width: 320px;
   min-height: 100%;
@@ -126,7 +130,7 @@ summary:focus-visible {
 
 ::selection {
   color: #fff;
-  background: rgba(255, 77, 145, 0.48);
+  background: rgba(139, 92, 246, 0.48);
 }
 
 #root {
