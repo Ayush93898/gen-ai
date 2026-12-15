@@ -1,0 +1,22 @@
+.neural-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  opacity: 0.72;
+  mask-image: radial-gradient(ellipse at 50% 45%, black 35%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black 35%, transparent 80%);
+
+  canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
+.neural-field--fallback {
+  background:
+    radial-gradient(circle at 30% 35%, rgba(139, 92, 246, 0.16), transparent 45%),
+    radial-gradient(circle at 72% 60%, rgba(34, 211, 238, 0.1), transparent 42%);
+}

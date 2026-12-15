@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import Brand from "../../../components/Brand";
 import SiteFooter from "../../../components/SiteFooter";
@@ -6,7 +6,10 @@ import { useAuth } from "../../auth/hooks/useAuth.js";
 import { useInterview } from "../hooks/useInterview.js";
 import LoadingExperience from "../components/LoadingExperience.jsx";
 import DashboardOverview from "../components/DashboardOverview.jsx";
+import { usePageReveal } from "../../../utils/motion";
 import "../style/home.scss";
+
+const NeuralField = lazy(() => import("../../../components/NeuralField"));
 
 const MAX_FILE_SIZE = 3 * 1024 * 1024;
 const MAX_JOB_DESCRIPTION_LENGTH = 5000;
@@ -40,7 +43,10 @@ const Home = () => {
   const [isDragging, setIsDragging] = useState(false);
   const resumeInputRef = useRef(null);
   const submissionLock = useRef(false);
+  const pageRef = useRef(null);
   const navigate = useNavigate();
+
+  usePageReveal(pageRef, []);
 
   useEffect(() => {
     getReports().catch((loadError) => {
@@ -135,14 +141,17 @@ const Home = () => {
           </div>
         </header>
 
-        <main className="home-main">
-          <section className="home-intro">
-            <div className="home-intro__copy">
+        <main ref={pageRef} className="home-main">
+          <section className="home-intro" data-animate="reveal" style={{ position: "relative" }}>
+            <Suspense fallback={null}>
+              <NeuralField />
+            </Suspense>
+            <div className="home-intro__copy" style={{ position: "relative", zIndex: 1 }}>
               <span className="eyebrow"><span className="eyebrow__dot" /> Your interview workspace</span>
               <h1>Show up ready for <span>what’s next.</span></h1>
               <p>Bring the role and your experience. We’ll shape them into a focused interview preparation plan.</p>
             </div>
-            <div className="home-intro__aside" aria-hidden="true">
+            <div className="home-intro__aside" aria-hidden="true" style={{ position: "relative", zIndex: 1 }}>
               <span className="intro-spark">✦</span>
               <span>Thoughtful preparation<br />starts with context.</span>
             </div>
@@ -153,7 +162,7 @@ const Home = () => {
             onOpenReport={(reportId) => navigate(`/interview/${reportId}`)}
           />
 
-          <form className="workspace-card" onSubmit={handleGenerateReport}>
+          <form className="workspace-card" data-animate="reveal" onSubmit={handleGenerateReport}>
             <div className="workspace-card__heading">
               <div>
                 <span className="step-label">01 <span>—</span> Set the context</span>

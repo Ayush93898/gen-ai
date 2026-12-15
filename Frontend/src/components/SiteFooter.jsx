@@ -4,13 +4,17 @@ import Brand from "./Brand";
 const groups = [
   {
     title: "Product",
-    links: [{ label: "Create an interview plan", to: "/" }],
+    links: [
+      { label: "Create an interview plan", to: "/" },
+      { label: "Sign in", to: "/login" },
+      { label: "Create account", to: "/register" },
+    ],
   },
   {
     title: "Explore",
     links: [
       { label: "How it works", to: "/how-it-works" },
-      { label: "Interview preparation guide", to: "/how-it-works" },
+      { label: "Interview preparation guide", to: "/guide" },
       { label: "Frequently asked questions", to: "/faq" },
     ],
   },

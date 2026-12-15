@@ -67,6 +67,17 @@ const pageContent = {
       ["Download the resume PDF", "From a saved report, request an ATS-oriented resume PDF based on the information supplied. Review it carefully before use."],
     ],
   },
+  guide: {
+    eyebrow: "Preparation guide",
+    title: "How to get the most out of every session.",
+    intro: "Practical habits for turning your Prepwise report into confident, structured interview answers.",
+    cards: [
+      ["Start with the exact role", "Paste the full job description—including responsibilities, required stack, and seniority signals—so generated questions and skill gaps reflect what interviewers actually test."],
+      ["Lead with measurable outcomes", "When practicing behavioral questions with the Answer Coach, frame each story using Situation, Task, Action, and concrete Result metrics."],
+      ["Close your highest-priority gaps", "Focus first on the skill gaps marked high-severity in your report. Review core concepts and prepare one real example or mini-project for each."],
+      ["Rehearse out loud in Mock Interview", "Use the timed Mock Interview mode to practice thinking under pressure, then compare your answers against the AI feedback and model responses."],
+    ],
+  },
   privacy: {
     eyebrow: "Privacy information",
     title: "Privacy policy draft.",

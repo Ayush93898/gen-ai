@@ -33,6 +33,7 @@ export const router = createBrowserRouter([
   },
   { path: "/about", element: <InfoPage page="about" /> },
   { path: "/how-it-works", element: <InfoPage page="how-it-works" /> },
+  { path: "/guide", element: <InfoPage page="guide" /> },
   { path: "/faq", element: <InfoPage page="faq" /> },
   { path: "/privacy", element: <InfoPage page="privacy" /> },
   { path: "/terms", element: <InfoPage page="terms" /> },

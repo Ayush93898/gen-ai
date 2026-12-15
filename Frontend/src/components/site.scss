@@ -96,6 +96,8 @@
 ========================= */
 
 .site-footer {
+  position: relative;
+  z-index: 1;
   width: 100%;
   margin-top: auto;
   border-top: 1px solid var(--color-border);
@@ -150,7 +152,7 @@
     transition: color 180ms ease, transform 180ms ease;
 
     &:hover {
-      color: #ff8bb7;
+      color: #a78bfa;
       transform: translateX(3px);
     }
   }
@@ -767,12 +769,36 @@
 
 @media (max-width: 900px) {
   .site-footer__main {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 24px;
   }
 
   .site-footer__brand {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-footer__main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
+    padding: 34px 0 26px;
+  }
+
+  .site-footer__group:last-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+
+    h2 {
+      grid-column: 1 / -1;
+      margin-bottom: 2px;
+    }
+  }
+
+  .site-footer__group a {
+    padding: 3px 0;
   }
 }
 
