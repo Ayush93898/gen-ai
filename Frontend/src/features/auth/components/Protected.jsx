@@ -3,6 +3,7 @@
 //  simple jo context me user hai -- agr uski koi value hai...it means loggedIn h
 // or agr null hai toh nhi h
 
+import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { Navigate } from "react-router";
 import Brand from "../../../components/Brand";
@@ -10,7 +11,18 @@ import SiteFooter from "../../../components/SiteFooter";
 
 const Protected = ({ children }) => {
   const { loading, user, restoreError, restoreSession } = useAuth();
- 
+  const [slowLoad, setSlowLoad] = useState(false);
+
+  useEffect(() => {
+    if (!loading) {
+      return;
+    }
+    const timer = setTimeout(() => setSlowLoad(true), 3500);
+    return () => {
+      clearTimeout(timer);
+      setSlowLoad(false);
+    };
+  }, [loading]);
 
   if (loading) {
     return (
@@ -18,8 +30,12 @@ const Protected = ({ children }) => {
         <header><Brand /></header>
         <main role="status">
           <span className="protected-loading__spinner" aria-hidden="true" />
-          <h1>Restoring your session</h1>
-          <p>One moment while we check your sign-in.</p>
+          <h1>{slowLoad ? "Waking up the server…" : "Restoring your session"}</h1>
+          <p>
+            {slowLoad
+              ? "The backend is starting up from sleep. This can take 30–50 seconds on the first visit."
+              : "One moment while we check your sign-in."}
+          </p>
         </main>
         <SiteFooter />
       </div>
