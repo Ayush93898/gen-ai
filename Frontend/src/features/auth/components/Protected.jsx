@@ -5,7 +5,7 @@
 
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
-import { Link, Navigate } from "react-router";
+import { Navigate } from "react-router";
 import Brand from "../../../components/Brand";
 import SiteFooter from "../../../components/SiteFooter";
 
@@ -44,11 +44,6 @@ const Protected = ({ children }) => {
           <div className="protected-loading__bar" aria-hidden="true">
             <span />
           </div>
-          {slowLoad && (
-            <Link className="protected-loading__link" to="/login">
-              Sign in directly <span aria-hidden="true">→</span>
-            </Link>
-          )}
         </main>
         <SiteFooter />
       </div>

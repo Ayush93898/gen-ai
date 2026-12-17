@@ -301,25 +301,6 @@
   }
 }
 
-.protected-loading__link {
-  margin-top: 18px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--color-border-strong);
-  background: rgba(23, 23, 30, 0.72);
-  color: var(--color-text);
-  font-size: 0.78rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: border-color 180ms ease, background 180ms ease;
-
-  &:hover {
-    border-color: rgba(139, 92, 246, 0.45);
-    background: rgba(139, 92, 246, 0.14);
-    color: #fff;
-  }
-}
-
 @keyframes loadingSlide {
   0% { transform: translateX(-110%); }
   100% { transform: translateX(240%); }
