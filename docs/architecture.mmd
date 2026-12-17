@@ -1,0 +1,107 @@
+flowchart TD
+
+subgraph group_client["Web Client"]
+  node_webapp["Client shell<br/>App.jsx"]
+  node_routing["Page routing<br/>app.routes.jsx"]
+  node_protected["Route guard<br/>Protected.jsx"]
+  node_login["Auth pages<br/>Login & Register"]
+  node_info["Editorial docs<br/>InfoPage.jsx"]
+end
+
+subgraph group_identity["Identity and Access"]
+  node_authstate["Auth state<br/>auth.context.jsx"]
+  node_authhook["Auth actions<br/>useAuth.js"]
+  node_authapi["Auth API<br/>auth.api.js"]
+  node_authcontroller["Auth controller<br/>auth.controller.js"]
+  node_authmiddleware["Session middleware<br/>auth.middleware.js"]
+  node_users[("User records<br/>user.model.js")]
+  node_blacklist[("Token blacklist<br/>blacklist.model.js")]
+end
+
+subgraph group_prep["Interview Preparation"]
+  node_home["Workspace dashboard<br/>Home.jsx"]
+  node_interviewpage["Report workspace<br/>interview.jsx"]
+  node_interviewstate["Interview state<br/>interview.context.jsx"]
+  node_interviewhook["Interview actions<br/>useInterview.js"]
+  node_interviewapi["Interview API<br/>interview.api.js"]
+  node_coach["Answer coaching<br/>AnswerCoach.jsx"]
+  node_mock["Mock practice<br/>MockInterview.jsx"]
+  node_prepcontent["Printable prep pack<br/>PrepPack.jsx"]
+  node_interviewcontroller["Report controller<br/>interview.controller.js"]
+  node_aigeneration["Report generation<br/>ai.service.js"]
+  node_feedback["Answer evaluation<br/>answerFeedback.service.js"]
+  node_ats["ATS resume content<br/>atsResume.service.js"]
+  node_pdf["Resume PDF rendering<br/>resumePdf.service.js"]
+end
+
+subgraph group_runtime["Backend Runtime and Data"]
+  node_authroutes["Auth routes<br/>auth.routes.js"]
+  node_interviewroutes["Interview routes<br/>interview.routes.js"]
+  node_reportstore[("Interview reports<br/>interviewReport.model.js")]
+  node_upload["Resume upload<br/>file.middleware.js"]
+  node_backendapp["Express application<br/>app.js"]
+  node_server["Server entry<br/>server.js"]
+  node_dbconfig["Database connection<br/>database.js"]
+end
+
+node_candidate(("Candidate"))
+node_groq(("Groq LLM API"))
+node_database[("MongoDB")]
+
+node_candidate -->|"opens"| node_webapp
+node_webapp -->|"renders"| node_routing
+node_webapp -->|"provides auth"| node_authstate
+node_webapp -->|"provides interview state"| node_interviewstate
+node_routing -->|"routes to"| node_login
+node_routing -->|"routes to"| node_info
+node_routing -->|"guards"| node_protected
+node_protected -->|"allows"| node_home
+node_protected -->|"allows"| node_interviewpage
+node_home -->|"uses"| node_interviewhook
+node_interviewpage -->|"uses"| node_interviewhook
+node_interviewpage -->|"renders"| node_coach
+node_interviewpage -->|"renders"| node_mock
+node_interviewpage -->|"renders"| node_prepcontent
+node_authhook -->|"reads state"| node_authstate
+node_authhook -->|"calls"| node_authapi
+node_authstate -->|"restores session"| node_authapi
+node_authapi -->|"auth requests"| node_backendapp
+node_interviewhook -->|"updates state"| node_interviewstate
+node_interviewhook -->|"calls"| node_interviewapi
+node_interviewapi -->|"interview requests"| node_backendapp
+node_backendapp -->|"mounts"| node_authroutes
+node_backendapp -->|"mounts"| node_interviewroutes
+node_authroutes -->|"checks session"| node_authmiddleware
+node_authroutes -->|"dispatches"| node_authcontroller
+node_authcontroller -->|"reads and writes"| node_users
+node_authcontroller -->|"blacklists JWT"| node_blacklist
+node_authmiddleware -->|"checks blacklist"| node_blacklist
+node_interviewroutes -->|"checks session"| node_authmiddleware
+node_interviewroutes -->|"parses PDF and DOCX"| node_upload
+node_interviewroutes -->|"dispatches"| node_interviewcontroller
+node_interviewcontroller -->|"generates plan"| node_aigeneration
+node_interviewcontroller -->|"evaluates answer"| node_feedback
+node_interviewcontroller -->|"generates ATS JSON"| node_ats
+node_interviewcontroller -->|"renders PDF"| node_pdf
+node_interviewcontroller -->|"manages reports"| node_reportstore
+node_aigeneration -->|"calls"| node_groq
+node_feedback -->|"calls"| node_groq
+node_ats -->|"calls"| node_groq
+node_server -->|"starts"| node_backendapp
+node_server -->|"connects"| node_dbconfig
+node_dbconfig -.->|"connects"| node_database
+node_users -.-> node_database
+node_blacklist -.-> node_database
+node_reportstore -.-> node_database
+
+classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
+classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
+classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
+
+class node_webapp,node_routing,node_protected,node_login,node_info toneBlue
+class node_authstate,node_authhook,node_authapi,node_authcontroller,node_authmiddleware,node_users,node_blacklist,node_database toneAmber
+class node_home,node_interviewpage,node_interviewstate,node_interviewhook,node_interviewapi,node_coach,node_mock,node_prepcontent,node_interviewcontroller,node_aigeneration,node_feedback,node_ats,node_pdf toneMint
+class node_authroutes,node_interviewroutes,node_reportstore,node_upload,node_backendapp,node_server,node_dbconfig toneRose
+class node_candidate,node_groq toneIndigo
