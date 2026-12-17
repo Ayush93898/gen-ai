@@ -43,25 +43,44 @@ function DashboardOverview({ reports, onOpenReport }) {
     .slice(0, 4);
 
   return (
-    <section className="dashboard-overview" aria-label="Preparation progress overview">
+    <section id="overview" className="dashboard-overview" aria-label="Preparation progress overview">
       <div className="dashboard-overview__heading">
         <div>
-          <span className="step-label">Your progress</span>
-          <h2>A clearer view of your preparation</h2>
+          <span className="step-label">Workspace telemetry</span>
+          <h2>Your preparation overview</h2>
         </div>
-        <span className="dashboard-overview__caption">Based on your saved reports</span>
+        <span className="dashboard-overview__caption">Live from {savedReports.length} saved {savedReports.length === 1 ? "report" : "reports"}</span>
       </div>
 
       <div className="dashboard-overview__stats">
         <article className="dashboard-stat">
-          <span className="dashboard-stat__label">Preparation reports</span>
+          <div className="dashboard-stat__top">
+            <span className="dashboard-stat__label">Preparation reports</span>
+            <span className="dashboard-stat__badge">Active</span>
+          </div>
           <strong>{savedReports.length}</strong>
-          <span className="dashboard-stat__note">Saved for your target roles</span>
+          <span className="dashboard-stat__note">Saved strategies for your target roles</span>
         </article>
-        <article className="dashboard-stat">
-          <span className="dashboard-stat__label">Average role alignment</span>
-          <strong>{averageScore === null ? "—" : `${averageScore}%`}</strong>
-          <span className="dashboard-stat__note">Estimated profile-to-job alignment, not readiness</span>
+        <article className="dashboard-stat dashboard-stat--alignment">
+          <div className="dashboard-stat__top">
+            <span className="dashboard-stat__label">Average role alignment</span>
+          </div>
+          <div className="dashboard-stat__ring-row">
+            <div className="dashboard-mini-ring" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <circle className="track" cx="24" cy="24" r="19" />
+                <circle
+                  className="fill"
+                  cx="24"
+                  cy="24"
+                  r="19"
+                  style={{ strokeDashoffset: 119.38 - (119.38 * (averageScore ?? 0)) / 100 }}
+                />
+              </svg>
+            </div>
+            <strong>{averageScore === null ? "—" : `${averageScore}%`}</strong>
+          </div>
+          <span className="dashboard-stat__note">Estimated profile-to-job alignment</span>
         </article>
         <article className="dashboard-stat dashboard-stat--skills">
           <span className="dashboard-stat__label">Recurring focus areas</span>
@@ -76,12 +95,12 @@ function DashboardOverview({ reports, onOpenReport }) {
                   title={`Open a report mentioning ${gap.skill}`}
                 >
                   <span>{gap.skill}</span>
-                  <small>{gap.count} {gap.count === 1 ? "report" : "reports"}</small>
+                  <small>{gap.count}×</small>
                 </button>
               ))}
             </div>
           ) : (
-            <span className="dashboard-stat__note">Skill focus areas will appear when available.</span>
+            <span className="dashboard-stat__note">Skill focus areas will appear once you generate a report.</span>
           )}
         </article>
       </div>

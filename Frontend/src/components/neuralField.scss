@@ -17,6 +17,12 @@
 
 .neural-field--fallback {
   background:
-    radial-gradient(circle at 30% 35%, rgba(139, 92, 246, 0.16), transparent 45%),
-    radial-gradient(circle at 72% 60%, rgba(34, 211, 238, 0.1), transparent 42%);
+    radial-gradient(circle at 30% 35%, rgba(135, 91, 255, 0.16), transparent 45%),
+    radial-gradient(circle at 72% 60%, rgba(103, 232, 249, 0.1), transparent 42%);
+}
+
+@media (max-width: 680px) {
+  .neural-field {
+    opacity: 0.36;
+  }
 }

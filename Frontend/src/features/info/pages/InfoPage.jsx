@@ -111,11 +111,29 @@ const pageContent = {
   },
 };
 
-function PageHeader() {
+const NAV_PAGES = [
+  { id: "how-it-works", label: "How it works", to: "/how-it-works" },
+  { id: "guide", label: "Guide", to: "/guide" },
+  { id: "faq", label: "FAQ", to: "/faq" },
+  { id: "about", label: "About", to: "/about" },
+];
+
+function PageHeader({ currentPage }) {
   return (
     <header className="info-header">
       <Brand />
-      <Link className="info-header__link" to="/">Create an interview plan <span aria-hidden="true">→</span></Link>
+      <nav className="info-header__nav" aria-label="Information pages">
+        {NAV_PAGES.map((item) => (
+          <Link
+            key={item.id}
+            to={item.to}
+            className={currentPage === item.id ? "is-active" : undefined}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      <Link className="info-header__link" to="/">Open studio <span aria-hidden="true">→</span></Link>
     </header>
   );
 }
@@ -180,7 +198,7 @@ export default function InfoPage({ page }) {
 
   return (
     <div ref={pageRef} className="info-page page-enter">
-      <PageHeader />
+      <PageHeader currentPage={page} />
       <main className="info-main">
         <header className="info-hero" data-animate="reveal">
           <span className="eyebrow"><span className="eyebrow__dot" />{eyebrow}</span>
@@ -205,17 +223,17 @@ export default function InfoPage({ page }) {
               )}
               {content.steps
                 ? content.steps.map(([stepTitle, description], index) => (
-                    <article className="info-step" key={stepTitle}>
-                      <span>{String(index + 1).padStart(2, "0")}</span>
-                      <div><h2>{stepTitle}</h2><p>{description}</p></div>
-                    </article>
-                  ))
+                  <article className="info-step" key={stepTitle}>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <div><h2>{stepTitle}</h2><p>{description}</p></div>
+                  </article>
+                ))
                 : content.cards.map(([cardTitle, description]) => (
-                    <article className="info-card" key={cardTitle}>
-                      <h2>{cardTitle}</h2>
-                      <p>{description}</p>
-                    </article>
-                  ))}
+                  <article className="info-card" key={cardTitle}>
+                    <h2>{cardTitle}</h2>
+                    <p>{description}</p>
+                  </article>
+                ))}
               {page === "how-it-works" && (
                 <p className="info-card">
                   <strong>Keep in mind:</strong> generated content is a starting point. Review every answer and resume detail before you rely on or share it.

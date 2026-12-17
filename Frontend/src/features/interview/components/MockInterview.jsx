@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import "./mockInterview.scss";
 
 const MAX_QUESTIONS = 10;
@@ -198,7 +199,7 @@ function MockInterview({ interviewId, report, onClose, onEvaluate }) {
     entry.feedback.suggestions
   )).filter(Boolean))].slice(0, 6);
 
-  return (
+  return createPortal(
     <div className="mock-overlay">
       <section
         className="mock-dialog"
@@ -384,7 +385,8 @@ function MockInterview({ interviewId, report, onClose, onEvaluate }) {
           </div>
         )}
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }
 

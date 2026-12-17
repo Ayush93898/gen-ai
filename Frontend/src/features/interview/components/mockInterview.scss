@@ -1,22 +1,24 @@
 .mock-overlay {
   position: fixed;
-  z-index: 20;
+  z-index: 100;
   inset: 0;
-  display: grid;
-  place-items: center;
-  overflow: auto;
-  padding: 24px;
-  background: rgba(5, 5, 9, 0.82);
-  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 20px;
+  background: rgba(5, 6, 14, 0.84);
+  backdrop-filter: blur(10px);
 }
 
 .mock-dialog {
-  width: min(100%, 760px);
-  max-height: min(92vh, 1000px);
-  overflow: auto;
-  padding: clamp(20px, 4vw, 34px);
-  background: linear-gradient(145deg, #1d1b26, #111118);
-  border: 1px solid var(--color-border-strong);
+  width: min(100%, 720px);
+  max-height: min(88vh, 760px);
+  overflow-y: auto;
+  margin: auto;
+  padding: clamp(20px, 4vw, 32px);
+  background: linear-gradient(155deg, #16182c, #0d0e1a);
+  border: 1px solid rgba(215, 199, 255, 0.16);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
@@ -115,7 +117,7 @@
 
 .mock-primary-button {
   color: white;
-  background: linear-gradient(110deg, #f34186, #de3b80);
+  background: linear-gradient(110deg, #8B5CF6, #6366F1);
   border: 1px solid rgba(255, 255, 255, 0.12);
 
   &:hover:not(:disabled) { filter: brightness(1.08); }
@@ -188,7 +190,7 @@
 }
 
 .mock-session__timer {
-  color: #ff9dc1;
+  color: #D7C7FF;
 
   &--ended { color: var(--color-warning); }
 }
@@ -203,7 +205,7 @@
   span {
     height: 100%;
     display: block;
-    background: linear-gradient(90deg, #ff83b0, #d93679);
+    background: linear-gradient(90deg, #8B5CF6, #22D3EE);
     border-radius: inherit;
     transition: width 200ms ease;
   }
@@ -268,7 +270,7 @@
   border-bottom: 1px solid var(--color-border);
 
   strong {
-    color: #ff9dc1;
+    color: #D7C7FF;
     font-size: 1.45rem;
     font-variant-numeric: tabular-nums;
   }
@@ -359,7 +361,7 @@
 
   > strong {
     margin-top: 5px;
-    color: #ff9dc1;
+    color: #D7C7FF;
     font-size: 2rem;
     font-variant-numeric: tabular-nums;
 
@@ -390,7 +392,7 @@
     border-radius: 9px;
   }
 
-  strong { color: #ff9dc1; font-size: 0.66rem; }
+  strong { color: #D7C7FF; font-size: 0.66rem; }
   span { color: #e3dfe8; font-size: 0.67rem; line-height: 1.5; }
 }
 
@@ -414,7 +416,7 @@
     font-size: 0.67rem;
     line-height: 1.5;
 
-    strong { flex: 0 0 auto; color: #ff9dc1; }
+    strong { flex: 0 0 auto; color: #D7C7FF; }
   }
 
   details > p {

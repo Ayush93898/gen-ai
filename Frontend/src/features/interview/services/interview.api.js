@@ -45,6 +45,15 @@ export const getAllInterviewReports = async () => {
     return response.data
 }
 
+/**
+ * @description Delete a saved interview report owned by the logged-in user.
+ */
+export const deleteInterviewReport = async (interviewId) => {
+    const response = await api.delete(`/api/interview/report/${interviewId}`)
+
+    return response.data
+}
+
 export const evaluateInterviewAnswer = async ({ interviewId, mode, questionType, questionIndex, answer, signal }) => {
     const response = await api.post(`/api/interview/report/${interviewId}/answer-feedback`, {
         mode,

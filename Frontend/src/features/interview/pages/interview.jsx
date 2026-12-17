@@ -128,6 +128,14 @@ const Interview = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [interviewId]);
+
+  useEffect(() => {
+    if (!actionFeedback.success) return undefined;
+    const timer = setTimeout(() => {
+      setActionFeedback((prev) => ({ ...prev, success: "" }));
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [actionFeedback.success]);
   const currentReportError = reportError.reportId === interviewId ? reportError.message : "";
   const currentActionFeedback = actionFeedback.reportId === interviewId ? actionFeedback : { error: "", success: "" };
 
@@ -214,10 +222,12 @@ const Interview = () => {
   return (
     <div ref={pageRef} className="results-shell page-enter">
       <header className="results-topbar">
-        <Brand />
-        <div className="results-topbar__actions">
-          <Link to="/" className="results-back-link">← All plans</Link>
-          <button className="quiet-button" type="button" onClick={handleSignOut}>Log out</button>
+        <div className="results-topbar__inner">
+          <Brand />
+          <div className="results-topbar__actions">
+            <Link to="/" className="results-back-link">← All plans</Link>
+            <button className="quiet-button" type="button" onClick={handleSignOut}>Log out</button>
+          </div>
         </div>
       </header>
 
@@ -259,7 +269,19 @@ const Interview = () => {
       </div>
 
       {currentActionFeedback.error && <p className="results-alert" role="alert">{currentActionFeedback.error}</p>}
-      {currentActionFeedback.success && <p className="results-success" role="status">{currentActionFeedback.success}</p>}
+      {currentActionFeedback.success && (
+        <div className="results-success" role="status">
+          <span>{currentActionFeedback.success}</span>
+          <button
+            type="button"
+            className="results-success__close"
+            aria-label="Dismiss notification"
+            onClick={() => setActionFeedback((prev) => ({ ...prev, success: "" }))}
+          >
+            ×
+          </button>
+        </div>
+      )}
       {isMockInterviewOpen && (
         <MockInterview
           interviewId={interviewId}
@@ -376,7 +398,6 @@ const Interview = () => {
           </section>
         </aside>
       </main>
-
       <SiteFooter />
     </div>
   );

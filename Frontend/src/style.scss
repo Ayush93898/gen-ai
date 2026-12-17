@@ -1,30 +1,32 @@
 
 :root {
-  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #F5F5F7;
-  background: #09090B;
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: #F7F5FF;
+  background: #080914;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-hero: "Syne", "Sora", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
 
-  --color-bg: #09090B;
-  --color-surface: #111116;
-  --color-surface-raised: #17171E;
-  --color-surface-soft: #20202A;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.14);
-  --color-text: #F5F5F7;
-  --color-muted: #A1A1AA;
-  --color-subtle: #71717A;
-  --color-accent: #8B5CF6;
-  --color-accent-soft: rgba(139, 92, 246, 0.14);
-  --color-accent-deep: #6366F1;
-  --color-cyan: #22D3EE;
+  --color-bg: #080914;
+  --color-surface: #111329;
+  --color-surface-raised: #141522;
+  --color-surface-soft: #1B1D2D;
+  --color-border: rgba(215, 199, 255, 0.1);
+  --color-border-strong: rgba(215, 199, 255, 0.18);
+  --color-text: #F7F5FF;
+  --color-muted: #A9A6C2;
+  --color-subtle: #787596;
+  --color-accent: #875BFF;
+  --color-accent-soft: rgba(135, 91, 255, 0.16);
+  --color-accent-deep: #648CFF;
+  --color-cyan: #67E8F9;
+  --color-lavender: #D7C7FF;
   --color-success: #22C55E;
   --color-warning: #f5c46a;
   --color-danger: #EF4444;
@@ -34,8 +36,8 @@
   --radius-lg: 24px;
 
   --shadow-card:
-    0 24px 70px rgba(0, 0, 0, 0.42),
-    0 2px 10px rgba(0, 0, 0, 0.18);
+    0 28px 72px rgba(4, 5, 15, 0.56),
+    0 2px 12px rgba(4, 5, 15, 0.24);
 
   --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
 }
@@ -66,19 +68,19 @@ body {
 
   background:
     radial-gradient(
-      ellipse at 12% -10%,
-      rgba(139, 92, 246, 0.14),
-      transparent 38rem
+      ellipse at 14% -8%,
+      rgba(135, 91, 255, 0.2),
+      transparent 44rem
     ),
     radial-gradient(
-      ellipse at 95% 20%,
-      rgba(99, 102, 241, 0.12),
-      transparent 36rem
-    ),
-    radial-gradient(
-      ellipse at 50% 100%,
-      rgba(34, 211, 238, 0.05),
+      ellipse at 92% 18%,
+      rgba(100, 140, 255, 0.16),
       transparent 40rem
+    ),
+    radial-gradient(
+      ellipse at 48% 100%,
+      rgba(103, 232, 249, 0.07),
+      transparent 42rem
     ),
     var(--color-bg);
 

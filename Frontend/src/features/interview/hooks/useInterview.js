@@ -2,6 +2,7 @@ import {
   getAllInterviewReports,
   generateInterviewReport,
   getInterviewReportById,
+  deleteInterviewReport as deleteInterviewReportRequest,
   generateResumePdf,
   evaluateInterviewAnswer as evaluateInterviewAnswerRequest,
 } from "../services/interview.api";
@@ -117,6 +118,19 @@ export const useInterview = () => {
     }
   };
 
+  const deleteReport = async (interviewId) => {
+    try {
+      await deleteInterviewReportRequest(interviewId);
+      setReports((prev) => prev.filter((item) => item._id !== interviewId));
+      if (report?._id === interviewId) {
+        setReport(null);
+      }
+    } catch (error) {
+      const message = await getApiErrorMessage(error, "Could not delete this interview plan.");
+      throw new Error(message, { cause: error });
+    }
+  };
+
   return {
     loading: isGenerating || isLoadingReport || isLoadingReports || isDownloadingResume,
     isGenerating,
@@ -128,6 +142,7 @@ export const useInterview = () => {
     generateReport,
     getReportById,
     getReports,
+    deleteReport,
     getResumePdf,
     evaluateAnswer,
   };

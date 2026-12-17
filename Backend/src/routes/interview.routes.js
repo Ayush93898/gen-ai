@@ -61,4 +61,15 @@ interviewRouter.post(
   interviewController.generateResumePdfController,
 );
 
+/**
+ * @route DELETE /api/interview/report/:interviewId
+ * @description Delete an interview report owned by the logged-in user.
+ * @access private
+ */
+interviewRouter.delete(
+  "/report/:interviewId",
+  authMiddleware.authUserMiddleware,
+  interviewController.deleteInterviewReportController,
+);
+
 module.exports = interviewRouter;

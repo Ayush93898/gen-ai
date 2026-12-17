@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import "./neuralField.scss";
 
 /**
- * Lightweight, lazy-loaded Three.js neural network field for hero backgrounds.
- * Falls back to a subtle CSS radial aura if WebGL is unavailable or reduced motion is preferred.
+ * Lightweight, lazy-loaded Three.js Orbital Intelligence Core + Neural Constellation.
+ * Falls back to a CSS aurora aura if WebGL is unavailable or reduced motion is preferred.
  */
 export default function NeuralField({ className = "" }) {
   const containerRef = useRef(null);
@@ -25,7 +25,13 @@ export default function NeuralField({ className = "" }) {
     let pointsMaterial;
     let linesGeometry;
     let linesMaterial;
+    let coreGeometry;
+    let coreMaterial;
+    let ringGeometry;
+    let ringMaterial;
     let disposed = false;
+    let pointerX = 0;
+    let pointerY = 0;
 
     const init = async () => {
       try {
@@ -49,18 +55,44 @@ export default function NeuralField({ className = "" }) {
         camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
         camera.position.z = 14;
 
-        const nodeCount = width < 640 ? 28 : 44;
+        // Inner faceted geometric intelligence core (offset slightly right on wide screens)
+        coreGeometry = new THREE.IcosahedronGeometry(2.4, 1);
+        coreMaterial = new THREE.MeshBasicMaterial({
+          color: 0x875bff,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.22,
+        });
+        const core = new THREE.Mesh(coreGeometry, coreMaterial);
+        core.position.set(width >= 768 ? 3.2 : 0, 0, -1.5);
+        scene.add(core);
+
+        // Orbital torus halo
+        ringGeometry = new THREE.TorusGeometry(3.5, 0.018, 12, 72);
+        ringMaterial = new THREE.MeshBasicMaterial({
+          color: 0x67e8f9,
+          transparent: true,
+          opacity: 0.24,
+        });
+        const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+        ring.position.copy(core.position);
+        ring.rotation.x = Math.PI / 2.6;
+        ring.rotation.y = Math.PI / 6;
+        scene.add(ring);
+
+        // Interconnected neural constellation
+        const nodeCount = width < 640 ? 26 : 46;
         const positions = new Float32Array(nodeCount * 3);
         const velocities = [];
 
         for (let i = 0; i < nodeCount; i++) {
-          positions[i * 3] = (Math.random() - 0.5) * 16;
-          positions[i * 3 + 1] = (Math.random() - 0.5) * 9;
+          positions[i * 3] = (Math.random() - 0.5) * 17;
+          positions[i * 3 + 1] = (Math.random() - 0.5) * 9.5;
           positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
           velocities.push({
-            x: (Math.random() - 0.5) * 0.008,
-            y: (Math.random() - 0.5) * 0.008,
-            z: (Math.random() - 0.5) * 0.005,
+            x: (Math.random() - 0.5) * 0.007,
+            y: (Math.random() - 0.5) * 0.007,
+            z: (Math.random() - 0.5) * 0.004,
           });
         }
 
@@ -71,8 +103,8 @@ export default function NeuralField({ className = "" }) {
         );
 
         pointsMaterial = new THREE.PointsMaterial({
-          color: 0x8b5cf6,
-          size: 0.14,
+          color: 0xd7c7ff,
+          size: 0.13,
           transparent: true,
           opacity: 0.85,
         });
@@ -89,9 +121,9 @@ export default function NeuralField({ className = "" }) {
         );
 
         linesMaterial = new THREE.LineBasicMaterial({
-          color: 0x22d3ee,
+          color: 0x648cff,
           transparent: true,
-          opacity: 0.16,
+          opacity: 0.2,
         });
 
         const lines = new THREE.LineSegments(linesGeometry, linesMaterial);
@@ -104,13 +136,31 @@ export default function NeuralField({ className = "" }) {
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h);
+          const xOffset = w >= 768 ? 3.2 : 0;
+          core.position.x = xOffset;
+          ring.position.x = xOffset;
+        };
+
+        const handlePointerMove = (event) => {
+          pointerX = (event.clientX / window.innerWidth - 0.5) * 0.75;
+          pointerY = (event.clientY / window.innerHeight - 0.5) * 0.45;
         };
 
         window.addEventListener("resize", handleResize);
+        window.addEventListener("pointermove", handlePointerMove, { passive: true });
 
         const animate = () => {
           if (disposed) return;
           animationId = requestAnimationFrame(animate);
+          if (document.hidden) return;
+
+          camera.position.x += (pointerX - camera.position.x) * 0.025;
+          camera.position.y += (-pointerY - camera.position.y) * 0.025;
+          camera.lookAt(0, 0, 0);
+
+          core.rotation.y += 0.0022;
+          core.rotation.x += 0.0011;
+          ring.rotation.z -= 0.0016;
 
           const posAttr = pointsGeometry.attributes.position;
           const arr = posAttr.array;
@@ -120,14 +170,14 @@ export default function NeuralField({ className = "" }) {
             arr[i * 3 + 1] += velocities[i].y;
             arr[i * 3 + 2] += velocities[i].z;
 
-            if (Math.abs(arr[i * 3]) > 8) velocities[i].x *= -1;
-            if (Math.abs(arr[i * 3 + 1]) > 4.5) velocities[i].y *= -1;
+            if (Math.abs(arr[i * 3]) > 8.5) velocities[i].x *= -1;
+            if (Math.abs(arr[i * 3 + 1]) > 4.75) velocities[i].y *= -1;
             if (Math.abs(arr[i * 3 + 2]) > 3) velocities[i].z *= -1;
           }
           posAttr.needsUpdate = true;
 
           let vertexIndex = 0;
-          const threshold = 3.4;
+          const threshold = 3.5;
           for (let i = 0; i < nodeCount; i++) {
             for (let j = i + 1; j < nodeCount; j++) {
               const dx = arr[i * 3] - arr[j * 3];
@@ -149,8 +199,8 @@ export default function NeuralField({ className = "" }) {
           linesGeometry.setDrawRange(0, vertexIndex / 3);
           linesGeometry.attributes.position.needsUpdate = true;
 
-          points.rotation.y += 0.0006;
-          lines.rotation.y += 0.0006;
+          points.rotation.y += 0.0005;
+          lines.rotation.y += 0.0005;
 
           renderer.render(scene, camera);
         };
@@ -159,6 +209,7 @@ export default function NeuralField({ className = "" }) {
 
         return () => {
           window.removeEventListener("resize", handleResize);
+          window.removeEventListener("pointermove", handlePointerMove);
         };
       } catch {
         setFallback(true);
@@ -174,6 +225,10 @@ export default function NeuralField({ className = "" }) {
       disposed = true;
       if (animationId) cancelAnimationFrame(animationId);
       if (cleanupResize) cleanupResize();
+      coreGeometry?.dispose();
+      coreMaterial?.dispose();
+      ringGeometry?.dispose();
+      ringMaterial?.dispose();
       pointsGeometry?.dispose();
       pointsMaterial?.dispose();
       linesGeometry?.dispose();
@@ -183,7 +238,7 @@ export default function NeuralField({ className = "" }) {
         renderer.domElement?.remove();
       }
     };
-  }, []);
+  }, [fallback]);
 
   return (
     <div

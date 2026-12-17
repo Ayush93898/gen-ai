@@ -33,13 +33,14 @@ function FileIcon({ isPdf }) {
 }
 
 const Home = () => {
-  const { isGenerating, isLoadingReports, generateReport, getReports, reports } = useInterview();
+  const { isGenerating, isLoadingReports, generateReport, getReports, deleteReport, reports } = useInterview();
   const { handleLogout, user } = useAuth();
   const [jobDescription, setJobDescription] = useState("");
   const [selfDescription, setSelfDescription] = useState("");
   const [resumeFile, setResumeFile] = useState(null);
   const [error, setError] = useState("");
   const [reportsError, setReportsError] = useState("");
+  const [deletingId, setDeletingId] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const resumeInputRef = useRef(null);
   const submissionLock = useRef(false);
@@ -144,31 +145,67 @@ const Home = () => {
   if (isGenerating) return <LoadingExperience />;
 
   const canGenerate = Boolean(jobDescription.trim() && (resumeFile || selfDescription.trim()));
+  const userInitial = (user?.username || "U").slice(0, 1).toUpperCase();
+
+  const scrollToSection = (event, id) => {
+    event.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleDeleteReport = async (reportId) => {
+    if (deletingId) return;
+    setReportsError("");
+    setDeletingId(reportId);
+    try {
+      await deleteReport(reportId);
+    } catch (deleteError) {
+      setReportsError(deleteError.message || "Could not delete this interview plan.");
+    } finally {
+      setDeletingId("");
+    }
+  };
 
   return (
     <div className="home-page page-enter">
-      <div className="home-container">
-        <header className="app-header">
+      <header className="app-header">
+        <div className="app-header__inner">
           <Brand />
+          <nav className="app-header__nav" aria-label="Workspace sections">
+            <a href="#overview" onClick={(e) => scrollToSection(e, "overview")}>Overview</a>
+            <a href="#strategy-builder" onClick={(e) => scrollToSection(e, "strategy-builder")}>New strategy</a>
+            <a href="#recent-plans" onClick={(e) => scrollToSection(e, "recent-plans")}>Saved plans</a>
+          </nav>
           <div className="app-header__actions">
-            <span className="user-greeting">Hello, {user?.username || "there"}</span>
+            <span className="user-chip">
+              <span className="user-chip__avatar" aria-hidden="true">{userInitial}</span>
+              <span className="user-greeting">{user?.username || "Workspace"}</span>
+            </span>
             <button className="quiet-button" type="button" onClick={handleSignOut}>Log out</button>
           </div>
-        </header>
+        </div>
+      </header>
+
+      <div className="home-container">
 
         <main ref={pageRef} className="home-main">
-          <section className="home-intro" data-animate="reveal" style={{ position: "relative" }}>
+          <section className="home-intro" data-animate="reveal">
             <Suspense fallback={null}>
               <NeuralField />
             </Suspense>
-            <div className="home-intro__copy" style={{ position: "relative", zIndex: 1 }}>
-              <span className="eyebrow"><span className="eyebrow__dot" /> Your interview workspace</span>
+            <div className="home-intro__copy">
+              <span className="eyebrow"><span className="eyebrow__dot" /> PrepWise Studio</span>
               <h1>Show up ready for <span>what’s next.</span></h1>
-              <p>Bring the role and your experience. We’ll shape them into a focused interview preparation plan.</p>
+              <p>Bring the role brief and your background. We’ll synthesize a tailored interview strategy, skill gap audit, and day-by-day preparation roadmap.</p>
             </div>
-            <div className="home-intro__aside" aria-hidden="true" style={{ position: "relative", zIndex: 1 }}>
-              <span className="intro-spark">✦</span>
-              <span>Thoughtful preparation<br />starts with context.</span>
+            <div className="home-intro__aside" aria-hidden="true">
+              <div className="home-intro__status">
+                <span className="home-intro__pulse" />
+                <span>AI Strategy Engine Ready</span>
+              </div>
+              <div className="home-intro__metrics">
+                <span><strong>{reports.length}</strong> saved {reports.length === 1 ? "plan" : "plans"}</span>
+                <span><strong>PDF / DOCX</strong> resume parsing</span>
+              </div>
             </div>
           </section>
 
@@ -177,7 +214,7 @@ const Home = () => {
             onOpenReport={(reportId) => navigate(`/interview/${reportId}`)}
           />
 
-          <form className="workspace-card" data-animate="reveal" onSubmit={handleGenerateReport}>
+          <form id="strategy-builder" className="workspace-card" data-animate="reveal" onSubmit={handleGenerateReport}>
             <div className="workspace-card__heading">
               <div>
                 <span className="step-label">01 <span>—</span> Set the context</span>
@@ -307,7 +344,7 @@ const Home = () => {
             </div>
           </form>
 
-          <section className="recent-section">
+          <section id="recent-plans" className="recent-section">
             <div className="recent-section__heading">
               <div>
                 <span className="step-label">02 <span>—</span> Pick up where you left off</span>
@@ -321,23 +358,40 @@ const Home = () => {
             ) : reports.length ? (
               <div className="reports-grid">
                 {reports.map((report) => (
-                  <button
-                    className="report-card"
-                    key={report._id}
-                    type="button"
-                    onClick={() => navigate(`/interview/${report._id}`)}
-                  >
-                    <span className="report-card__icon" aria-hidden="true">✦</span>
-                    <span className="report-card__content">
-                      <strong>{report.title || "Interview preparation plan"}</strong>
-                      <span>{report.createdAt ? new Date(report.createdAt).toLocaleDateString() : "Saved plan"}</span>
-                    </span>
-                    <span className="report-card__score">
-                      <small>Match</small>
-                      <strong>{Number.isFinite(report.matchScore) ? `${report.matchScore}%` : "—"}</strong>
-                    </span>
-                    <span className="report-card__arrow" aria-hidden="true">↗</span>
-                  </button>
+                  <div className="report-card" key={report._id}>
+                    <button
+                      className="report-card__main"
+                      type="button"
+                      onClick={() => navigate(`/interview/${report._id}`)}
+                    >
+                      <span className="report-card__icon" aria-hidden="true">✦</span>
+                      <span className="report-card__content">
+                        <strong>{report.title || "Interview preparation plan"}</strong>
+                        <span>{report.createdAt ? new Date(report.createdAt).toLocaleDateString() : "Saved plan"}</span>
+                      </span>
+                      <span className="report-card__score">
+                        <small>Match</small>
+                        <strong>{Number.isFinite(report.matchScore) ? `${report.matchScore}%` : "—"}</strong>
+                      </span>
+                      <span className="report-card__arrow" aria-hidden="true">↗</span>
+                    </button>
+                    <button
+                      className="report-card__delete"
+                      type="button"
+                      aria-label={`Delete ${report.title || "interview plan"}`}
+                      title="Delete plan"
+                      disabled={deletingId === report._id}
+                      onClick={() => handleDeleteReport(report._id)}
+                    >
+                      {deletingId === report._id ? (
+                        <span className="button-spinner" aria-hidden="true" />
+                      ) : (
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="M4 7h16M9 7V4.8a.8.8 0 0 1 .8-.8h4.4a.8.8 0 0 1 .8.8V7m-8 0 1 12.2a1.6 1.6 0 0 0 1.6 1.5h4.8a1.6 1.6 0 0 0 1.6-1.5L17 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
                 ))}
               </div>
             ) : !reportsError && !isLoadingReports ? (
@@ -345,8 +399,8 @@ const Home = () => {
             ) : null}
           </section>
         </main>
-        <SiteFooter />
       </div>
+      <SiteFooter />
     </div>
   );
 };

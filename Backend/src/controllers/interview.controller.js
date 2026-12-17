@@ -340,10 +340,40 @@ async function generateResumePdfController(req, res) {
   }
 }
 
+/**
+ * @description Controller to delete an interview report owned by the authenticated user.
+ */
+async function deleteInterviewReportController(req, res) {
+  const { interviewId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(interviewId)) {
+    return res.status(400).json({ message: "Invalid interview report ID" });
+  }
+
+  try {
+    const deleted = await interviewReportModel.findOneAndDelete({
+      _id: interviewId,
+      user: req.user.id,
+    });
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Interview report not found" });
+    }
+
+    return res.status(200).json({
+      message: "Interview report deleted successfully",
+      deletedId: interviewId,
+    });
+  } catch (error) {
+    console.error("deleteInterviewReportController error:", error.message);
+    return res.status(500).json({ message: "Failed to delete interview report" });
+  }
+}
+
 module.exports = {
   generateInterviewReportController,
   getInterviewReportByIdController,
   getAllInterviewReportsController,
+  deleteInterviewReportController,
   evaluateAnswerController,
   generateResumePdfController,
 };
