@@ -58,21 +58,21 @@ export default function NeuralField({ className = "" }) {
         // Inner faceted geometric intelligence core (offset slightly right on wide screens)
         coreGeometry = new THREE.IcosahedronGeometry(2.4, 1);
         coreMaterial = new THREE.MeshBasicMaterial({
-          color: 0x875bff,
+          color: 0xa1a1aa,
           wireframe: true,
           transparent: true,
-          opacity: 0.22,
+          opacity: 0.12,
         });
         const core = new THREE.Mesh(coreGeometry, coreMaterial);
         core.position.set(width >= 768 ? 3.2 : 0, 0, -1.5);
         scene.add(core);
 
         // Orbital torus halo
-        ringGeometry = new THREE.TorusGeometry(3.5, 0.018, 12, 72);
+        ringGeometry = new THREE.TorusGeometry(3.5, 0.014, 12, 72);
         ringMaterial = new THREE.MeshBasicMaterial({
-          color: 0x67e8f9,
+          color: 0xd4d4d8,
           transparent: true,
-          opacity: 0.24,
+          opacity: 0.12,
         });
         const ring = new THREE.Mesh(ringGeometry, ringMaterial);
         ring.position.copy(core.position);
@@ -103,10 +103,10 @@ export default function NeuralField({ className = "" }) {
         );
 
         pointsMaterial = new THREE.PointsMaterial({
-          color: 0xd7c7ff,
-          size: 0.13,
+          color: 0xe4e4e7,
+          size: 0.09,
           transparent: true,
-          opacity: 0.85,
+          opacity: 0.45,
         });
 
         const points = new THREE.Points(pointsGeometry, pointsMaterial);
@@ -121,9 +121,9 @@ export default function NeuralField({ className = "" }) {
         );
 
         linesMaterial = new THREE.LineBasicMaterial({
-          color: 0x648cff,
+          color: 0x71717a,
           transparent: true,
-          opacity: 0.2,
+          opacity: 0.12,
         });
 
         const lines = new THREE.LineSegments(linesGeometry, linesMaterial);

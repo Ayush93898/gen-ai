@@ -5,8 +5,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Animates elements marked with `[data-animate="reveal"]` inside `containerRef`
- * using `gsap.context()` for safe React 19 Strict Mode cleanup.
+ * Orchestrates entrance choreography, ScrollTrigger section reveals,
+ * and optional scroll-linked progress bars using `gsap.context()` for safe
+ * React 19 Strict Mode cleanup and `prefers-reduced-motion` support.
  */
 export function usePageReveal(containerRef, deps = []) {
   useEffect(() => {
@@ -20,18 +21,36 @@ export function usePageReveal(containerRef, deps = []) {
     if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      const targets = el.querySelectorAll('[data-animate="reveal"]');
-      if (targets.length > 0) {
+      const heroTargets = el.querySelectorAll('[data-animate="reveal"]');
+      if (heroTargets.length > 0) {
         gsap.fromTo(
-          targets,
-          { y: 18, opacity: 0 },
+          heroTargets,
+          { y: 16, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
-            stagger: 0.08,
-            ease: "power3.out",
+            duration: 0.48,
+            stagger: 0.06,
+            ease: "power4.out",
             clearProps: "transform,opacity",
+          }
+        );
+      }
+
+      const progressBar = el.querySelector('[data-animate="scroll-progress"]');
+      if (progressBar) {
+        gsap.fromTo(
+          progressBar,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 0.15,
+            },
           }
         );
       }
@@ -40,16 +59,16 @@ export function usePageReveal(containerRef, deps = []) {
       scrollTargets.forEach((node) => {
         gsap.fromTo(
           node,
-          { y: 20, opacity: 0 },
+          { y: 22, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.6,
-            ease: "power2.out",
+            duration: 0.65,
+            ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: node,
-              start: "top 88%",
+              start: "top 86%",
               once: true,
             },
           }

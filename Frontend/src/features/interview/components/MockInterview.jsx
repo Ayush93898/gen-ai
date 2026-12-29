@@ -1,8 +1,37 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  ArrowLeft,
+  Clock,
+  Code2,
+  Layers,
+  MessageSquareText,
+  X,
+} from "lucide-react";
+import SplitButton from "../../../components/SplitButton";
 import "./mockInterview.scss";
 
 const MAX_QUESTIONS = 10;
+
+const TYPE_OPTIONS = [
+  { value: "mixed", label: "Mixed", note: "Technical & behavioral", Icon: Layers },
+  { value: "technical", label: "Technical", note: "Architecture & depth", Icon: Code2 },
+  { value: "behavioral", label: "Behavioral", note: "STAR stories & judgment", Icon: MessageSquareText },
+];
+
+const TIMER_OPTIONS = [
+  { value: 0, label: "Untimed" },
+  { value: 1, label: "1 min" },
+  { value: 2, label: "2 min" },
+  { value: 3, label: "3 min" },
+];
+
+const STAGE_STEPS = [
+  { key: "setup", index: "01", label: "Configure" },
+  { key: "session", index: "02", label: "Session" },
+  { key: "summary", index: "03", label: "Review" },
+];
 
 const getAvailableQuestions = (report, type) => {
   const technical = (Array.isArray(report.technicalQuestions) ? report.technicalQuestions : [])
@@ -28,6 +57,10 @@ const getQuestionCountOptions = (maximum) => (
     .sort((left, right) => left - right)
 );
 
+const countWords = (text) => (
+  text.trim() ? text.trim().split(/\s+/).length : 0
+);
+
 function FeedbackList({ title, items, emptyText }) {
   return (
     <section className="mock-feedback__list">
@@ -40,6 +73,7 @@ function FeedbackList({ title, items, emptyText }) {
 }
 
 function MockInterview({ interviewId, report, onClose, onEvaluate }) {
+  const reduceMotion = useReducedMotion();
   const [stage, setStage] = useState("setup");
   const [questionType, setQuestionType] = useState("mixed");
   const [questionCount, setQuestionCount] = useState(5);
@@ -55,6 +89,7 @@ function MockInterview({ interviewId, report, onClose, onEvaluate }) {
   const timerStartedAt = useRef(null);
   const requestController = useRef(null);
   const isMounted = useRef(true);
+  const bodyRef = useRef(null);
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -71,12 +106,25 @@ function MockInterview({ interviewId, report, onClose, onEvaluate }) {
     };
   }, [onClose]);
 
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+  }, [stage, currentIndex]);
+
+  const typeCounts = useMemo(() => ({
+    mixed: getAvailableQuestions(report, "mixed").length,
+    technical: getAvailableQuestions(report, "technical").length,
+    behavioral: getAvailableQuestions(report, "behavioral").length,
+  }), [report]);
+
   const availableQuestions = useMemo(
     () => getAvailableQuestions(report, questionType),
     [report, questionType],
   );
   const maxQuestionCount = Math.min(MAX_QUESTIONS, availableQuestions.length);
   const questionCountOptions = getQuestionCountOptions(maxQuestionCount);
+  const effectiveQuestionCount = maxQuestionCount > 0
+    ? Math.min(questionCount, maxQuestionCount)
+    : 0;
   const currentQuestion = questions[currentIndex];
   const currentAnswer = answers[currentIndex];
 
@@ -97,14 +145,23 @@ function MockInterview({ interviewId, report, onClose, onEvaluate }) {
     };
   }, []);
 
+  const selectTimerPreset = (minutes) => {
+    if (minutes === 0) {
+      setTimerEnabled(false);
+    } else {
+      setTimerEnabled(true);
+      setTimerMinutes(minutes);
+    }
+  };
+
   const startInterview = (event) => {
-    event.preventDefault();
+    event?.preventDefault();
     if (!availableQuestions.length) {
       setError("This report does not contain questions for the selected interview type.");
       return;
     }
 
-    const selectedQuestions = availableQuestions.slice(0, questionCount);
+    const selectedQuestions = availableQuestions.slice(0, effectiveQuestionCount);
     setQuestions(selectedQuestions);
     setAnswers(selectedQuestions.map(() => ({ answer: "", feedback: null })));
     setCurrentIndex(0);
@@ -133,7 +190,7 @@ function MockInterview({ interviewId, report, onClose, onEvaluate }) {
   };
 
   const handleAnswerSubmit = async (event) => {
-    event.preventDefault();
+    event?.preventDefault();
     if (submissionLock.current || isEvaluating) return;
     if (currentAnswer?.feedback) {
       advance();
@@ -199,192 +256,356 @@ function MockInterview({ interviewId, report, onClose, onEvaluate }) {
     entry.feedback.suggestions
   )).filter(Boolean))].slice(0, 6);
 
+  const stageMotion = reduceMotion
+    ? { initial: false, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.1 } }
+    : {
+      initial: { opacity: 0, y: 12 },
+      animate: { opacity: 1, y: 0 },
+      exit: { opacity: 0, y: -8 },
+      transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+    };
+
+  const activeTimerValue = timerEnabled ? timerMinutes : 0;
+
   return createPortal(
-    <div className="mock-overlay">
-      <section
-        className="mock-dialog"
+    <div className="mock-overlay" data-lenis-prevent>
+      <motion.section
+        className="mock-dialog-frame"
+        data-lenis-prevent
         role="dialog"
         aria-modal="true"
         aria-labelledby="mock-interview-title"
+        initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       >
+        {/* Static outer corner ticks — never inside scrolling area, zero scrollbar overflow */}
+        <span className="mock-corner mock-corner--tl" aria-hidden="true" />
+        <span className="mock-corner mock-corner--br" aria-hidden="true" />
+
         <header className="mock-dialog__header">
-          <div>
-            <span className="eyebrow"><span className="eyebrow__dot" /> Practice mode</span>
+          <div className="mock-dialog__title-block">
+            <span className="eyebrow">
+              <span className="eyebrow__dot" /> Practice studio
+            </span>
             <h2 id="mock-interview-title">Mock interview</h2>
             <p>{report.title || "Your interview preparation report"}</p>
           </div>
-          <button className="mock-dialog__close" type="button" onClick={closeInterview} disabled={isEvaluating} aria-label="Close mock interview">
-            ×
+          <button
+            className="mock-dialog__close"
+            type="button"
+            onClick={closeInterview}
+            disabled={isEvaluating}
+            aria-label="Close mock interview"
+          >
+            <X size={16} strokeWidth={1.7} aria-hidden="true" />
           </button>
         </header>
 
-        {stage === "setup" && (
-          <form className="mock-setup" onSubmit={startInterview}>
-            <p>Practice with questions generated for this report. Your answers and feedback stay in this session.</p>
-            <label>
-              Interview type
-              <select value={questionType} onChange={(event) => setQuestionType(event.target.value)}>
-                <option value="mixed">Mixed</option>
-                <option value="technical">Technical</option>
-                <option value="behavioral">Behavioral</option>
-              </select>
-            </label>
-            <label>
-              Number of questions
-              <select
-                value={Math.min(questionCount, Math.max(maxQuestionCount, 1))}
-                onChange={(event) => setQuestionCount(Number(event.target.value))}
+        <div className="mock-stage-rail" aria-label="Mock interview progress">
+          {STAGE_STEPS.map((step) => {
+            const active = stage === step.key;
+            return (
+              <span
+                key={step.key}
+                className={`mock-stage-rail__step${active ? " is-active" : ""}`}
+              >
+                <i>{step.index}</i>
+                <span>{step.label}</span>
+                {active && (
+                  <motion.b
+                    className="mock-stage-rail__bar"
+                    layoutId="mockStageBar"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    aria-hidden="true"
+                  />
+                )}
+              </span>
+            );
+          })}
+        </div>
+
+        {/* Dedicated vertically-only scrolling body */}
+        <div ref={bodyRef} className="mock-dialog__body" data-lenis-prevent>
+          <AnimatePresence mode="wait" initial={false}>
+            {stage === "setup" && (
+              <motion.form
+                key="setup"
+                id="mock-setup-form"
+                className="mock-setup"
+                onSubmit={startInterview}
+                {...stageMotion}
+              >
+                <p className="mock-setup__lead">
+                  Practice with questions generated for this report. Your answers and AI feedback stay inside this session.
+                </p>
+
+                <fieldset className="mock-fieldset">
+                  <legend>Interview focus</legend>
+                  <div className="mock-type-grid" role="radiogroup" aria-label="Interview type">
+                    {TYPE_OPTIONS.map(({ value, label, note, Icon }) => {
+                      const count = typeCounts[value];
+                      const selected = questionType === value;
+                      return (
+                        <button
+                          key={value}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          disabled={count === 0}
+                          className={`mock-option-card${selected ? " is-selected" : ""}`}
+                          onClick={() => {
+                            setQuestionType(value);
+                            setError("");
+                          }}
+                        >
+                          <div className="mock-option-card__top">
+                            <Icon size={15} strokeWidth={1.6} aria-hidden="true" />
+                            <span className="mock-option-card__count">{count} Qs</span>
+                          </div>
+                          <strong>{label}</strong>
+                          <small>{note}</small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+
+                <div className="mock-setup__row">
+                  <fieldset className="mock-fieldset">
+                    <legend>Session length</legend>
+                    <div className="mock-segment-bar" role="radiogroup" aria-label="Number of questions">
+                      {questionCountOptions.map((count) => {
+                        const selected = effectiveQuestionCount === count;
+                        return (
+                          <button
+                            key={count}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            disabled={!maxQuestionCount}
+                            className={`mock-segment${selected ? " is-selected" : ""}`}
+                            onClick={() => setQuestionCount(count)}
+                          >
+                            {count}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="mock-fieldset">
+                    <legend>
+                      <Clock size={12} strokeWidth={1.8} aria-hidden="true" />
+                      Per-question pace
+                    </legend>
+                    <div className="mock-segment-bar" role="radiogroup" aria-label="Timer per question">
+                      {TIMER_OPTIONS.map((option) => {
+                        const selected = activeTimerValue === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            className={`mock-segment${selected ? " is-selected" : ""}`}
+                            onClick={() => selectTimerPreset(option.value)}
+                          >
+                            {option.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                </div>
+
+                {maxQuestionCount === 0 && (
+                  <p className="mock-message mock-message--error" role="alert">
+                    This report does not contain any interview questions to practice.
+                  </p>
+                )}
+                {error && <p className="mock-message mock-message--error" role="alert">{error}</p>}
+              </motion.form>
+            )}
+
+            {stage === "session" && currentQuestion && currentAnswer && (
+              <motion.div
+                key={`session-${currentIndex}`}
+                className="mock-session"
+                {...stageMotion}
+              >
+                <div className="mock-session__meta">
+                  <span className="mock-session__counter">
+                    Question {String(currentIndex + 1).padStart(2, "0")} / {String(questions.length).padStart(2, "0")}
+                  </span>
+                  {timerEnabled && (
+                    <span className={`mock-session__timer${secondsLeft === 0 ? " mock-session__timer--ended" : ""}`}>
+                      <Clock size={12} strokeWidth={1.8} aria-hidden="true" />
+                      {secondsLeft === 0
+                        ? "Time is up — submit when ready"
+                        : `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")} left`}
+                    </span>
+                  )}
+                </div>
+                <div className="mock-progress" aria-label={`Question ${currentIndex + 1} of ${questions.length}`}>
+                  <span style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }} />
+                </div>
+
+                <div className="mock-question-plate">
+                  <span className="mock-question-plate__ghost" aria-hidden="true">
+                    Q{String(currentIndex + 1).padStart(2, "0")}
+                  </span>
+                  <span className="mock-session__type">{currentQuestion.questionType} question</span>
+                  <h3>{currentQuestion.question}</h3>
+                  {currentQuestion.intention && (
+                    <p className="mock-session__intention">{currentQuestion.intention}</p>
+                  )}
+                </div>
+
+                <form id="mock-answer-form" className="mock-answer-form" onSubmit={handleAnswerSubmit}>
+                  <label htmlFor="mock-answer">Your answer</label>
+                  <div className="mock-editor">
+                    <textarea
+                      id="mock-answer"
+                      value={currentAnswer.answer}
+                      onChange={(event) => updateCurrentAnswer(event.target.value)}
+                      maxLength={6000}
+                      placeholder="Explain your approach, trade-offs, and outcome in your own words…"
+                      disabled={isEvaluating}
+                      required
+                    />
+                    <div className="mock-editor__footer">
+                      <span>
+                        {countWords(currentAnswer.answer)} {countWords(currentAnswer.answer) === 1 ? "word" : "words"}
+                        {" · "}
+                        {currentAnswer.answer.length.toLocaleString()} / 6,000
+                      </span>
+                      {error && <span className="mock-editor__error" role="alert">{error}</span>}
+                    </div>
+                  </div>
+
+                  {currentAnswer.feedback && (
+                    <div className="mock-feedback">
+                      <div className="mock-feedback__score">
+                        <strong>{currentAnswer.feedback.score.toFixed(1)}</strong>
+                        <span>/ 10 practice score</span>
+                      </div>
+                      <FeedbackList title="Strengths" items={currentAnswer.feedback.strengths} emptyText="No specific strengths were identified." />
+                      <FeedbackList title="Areas to improve" items={currentAnswer.feedback.weaknesses} emptyText="No specific weaknesses were identified." />
+                      <FeedbackList title="Suggestions" items={currentAnswer.feedback.suggestions} emptyText="No additional suggestions." />
+                      <section className="mock-feedback__sample">
+                        <h4>Possible improved answer</h4>
+                        <p>{currentAnswer.feedback.improvedSampleAnswer}</p>
+                        <small>AI-generated practice feedback. Verify any suggested details against your experience.</small>
+                      </section>
+                    </div>
+                  )}
+                </form>
+              </motion.div>
+            )}
+
+            {stage === "summary" && (
+              <motion.div
+                key="summary"
+                className="mock-summary"
+                {...stageMotion}
+              >
+                <div className="mock-summary__score">
+                  <span>Overall practice score</span>
+                  <strong>{overallScore === null ? "—" : overallScore.toFixed(1)}<small>/10</small></strong>
+                  <p>AI-generated practice feedback, not a prediction of interview performance.</p>
+                </div>
+                <section>
+                  <h3>Your strongest answers</h3>
+                  {strongestAnswers.length ? (
+                    <ol className="mock-summary__strongest">
+                      {strongestAnswers.map((entry) => (
+                        <li key={`${entry.question.questionType}-${entry.question.questionIndex}`}>
+                          <strong>{entry.feedback.score.toFixed(1)} / 10</strong>
+                          <span>{entry.question.question}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : <p>No evaluated answers are available in this session.</p>}
+                </section>
+                <FeedbackList title="Areas to improve" items={improvementAreas} emptyText="No recurring improvement areas were identified." />
+                <FeedbackList title="Recommended topics and next steps" items={nextSteps} emptyText="No revision steps were suggested." />
+                <div className="mock-summary__answers">
+                  <h3>Question-by-question review</h3>
+                  {questions.map((question, index) => (
+                    <details key={`${question.questionType}-${question.questionIndex}`}>
+                      <summary>
+                        <span>Q{index + 1}. {question.question}</span>
+                        <strong>{Number.isFinite(answers[index]?.feedback?.score)
+                          ? `${answers[index].feedback.score.toFixed(1)} / 10`
+                          : "Not evaluated"}</strong>
+                      </summary>
+                      <p><b>Your answer:</b> {answers[index]?.answer || "No answer recorded."}</p>
+                      {answers[index]?.feedback && (
+                        <p><b>Suggested answer:</b> {answers[index].feedback.improvedSampleAnswer}</p>
+                      )}
+                    </details>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Pinned action footer — never clipped or cut off at any viewport height */}
+        <footer className="mock-dialog__footer">
+          {stage === "setup" && (
+            <>
+              <div className="mock-setup__summary">
+                <strong>{effectiveQuestionCount} {questionType} {effectiveQuestionCount === 1 ? "question" : "questions"}</strong>
+                <span>{timerEnabled ? `${timerMinutes} min per question` : "Untimed practice"}</span>
+              </div>
+              <SplitButton
+                type="submit"
+                form="mock-setup-form"
                 disabled={!maxQuestionCount}
               >
-                {questionCountOptions.map((count) => <option value={count} key={count}>{count}</option>)}
-              </select>
-            </label>
-            <label className="mock-setup__timer">
-              <input
-                type="checkbox"
-                checked={timerEnabled}
-                onChange={(event) => setTimerEnabled(event.target.checked)}
-              />
-              Use an optional timer per question
-            </label>
-            {timerEnabled && (
-              <label>
-                Time per question
-                <select value={timerMinutes} onChange={(event) => setTimerMinutes(Number(event.target.value))}>
-                  <option value={1}>1 minute</option>
-                  <option value={2}>2 minutes</option>
-                  <option value={3}>3 minutes</option>
-                </select>
-              </label>
-            )}
-            {maxQuestionCount === 0 && (
-              <p className="mock-message mock-message--error" role="alert">
-                This report does not contain any interview questions to practice.
-              </p>
-            )}
-            {error && <p className="mock-message mock-message--error" role="alert">{error}</p>}
-            <button className="mock-primary-button" type="submit" disabled={!maxQuestionCount}>
-              Start interview
-            </button>
-          </form>
-        )}
+                Start interview
+              </SplitButton>
+            </>
+          )}
 
-        {stage === "session" && currentQuestion && currentAnswer && (
-          <div className="mock-session">
-            <div className="mock-session__meta">
-              <span>Question {currentIndex + 1} of {questions.length}</span>
-              {timerEnabled && (
-                <span className={secondsLeft === 0 ? "mock-session__timer mock-session__timer--ended" : "mock-session__timer"}>
-                  {secondsLeft === 0
-                    ? "Time is up — submit when ready"
-                    : `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")} left`}
-                </span>
-              )}
-            </div>
-            <div className="mock-progress" aria-label={`Question ${currentIndex + 1} of ${questions.length}`}>
-              <span style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }} />
-            </div>
-            <span className="mock-session__type">{currentQuestion.questionType} question</span>
-            <h3>{currentQuestion.question}</h3>
-            {currentQuestion.intention && <p className="mock-session__intention">{currentQuestion.intention}</p>}
+          {stage === "session" && currentAnswer && (
+            <>
+              <button
+                type="button"
+                className="mock-secondary-button"
+                onClick={() => {
+                  timerStartedAt.current = Date.now();
+                  setSecondsLeft(timerMinutes * 60);
+                  setCurrentIndex((index) => Math.max(0, index - 1));
+                  setError("");
+                }}
+                disabled={currentIndex === 0 || isEvaluating}
+              >
+                <ArrowLeft size={14} strokeWidth={1.8} aria-hidden="true" />
+                Previous
+              </button>
+              <SplitButton
+                type="submit"
+                form="mock-answer-form"
+                loading={isEvaluating}
+                disabled={isEvaluating || !currentAnswer.answer.trim()}
+              >
+                {isEvaluating ? "Evaluating…" : currentAnswer.feedback
+                  ? (currentIndex === questions.length - 1 ? "View summary" : "Next question")
+                  : "Submit answer"}
+              </SplitButton>
+            </>
+          )}
 
-            <form onSubmit={handleAnswerSubmit}>
-              <label htmlFor="mock-answer">Your answer</label>
-              <textarea
-                id="mock-answer"
-                value={currentAnswer.answer}
-                onChange={(event) => updateCurrentAnswer(event.target.value)}
-                maxLength={6000}
-                placeholder="Explain your approach in your own words..."
-                disabled={isEvaluating}
-                required
-              />
-              <div className="mock-session__answer-meta">
-                <span>{currentAnswer.answer.length.toLocaleString()} / 6,000</span>
-                {error && <span role="alert">{error}</span>}
-              </div>
-              {currentAnswer.feedback && (
-                <div className="mock-feedback">
-                  <div className="mock-feedback__score">
-                    <strong>{currentAnswer.feedback.score.toFixed(1)}</strong><span>/ 10 practice score</span>
-                  </div>
-                  <FeedbackList title="Strengths" items={currentAnswer.feedback.strengths} emptyText="No specific strengths were identified." />
-                  <FeedbackList title="Areas to improve" items={currentAnswer.feedback.weaknesses} emptyText="No specific weaknesses were identified." />
-                  <FeedbackList title="Suggestions" items={currentAnswer.feedback.suggestions} emptyText="No additional suggestions." />
-                  <section className="mock-feedback__sample">
-                    <h4>Possible improved answer</h4>
-                    <p>{currentAnswer.feedback.improvedSampleAnswer}</p>
-                    <small>AI-generated practice feedback. Verify any suggested details against your experience.</small>
-                  </section>
-                </div>
-              )}
-              <div className="mock-session__actions">
-                <button
-                  type="button"
-                  className="mock-secondary-button"
-                  onClick={() => {
-                    timerStartedAt.current = Date.now();
-                    setSecondsLeft(timerMinutes * 60);
-                    setCurrentIndex((index) => Math.max(0, index - 1));
-                    setError("");
-                  }}
-                  disabled={currentIndex === 0 || isEvaluating}
-                >
-                  Previous
-                </button>
-                <button type="submit" className="mock-primary-button" disabled={isEvaluating || !currentAnswer.answer.trim()}>
-                  {isEvaluating ? "Evaluating answer..." : currentAnswer.feedback
-                    ? (currentIndex === questions.length - 1 ? "View summary" : "Next question")
-                    : "Submit answer"}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-
-        {stage === "summary" && (
-          <div className="mock-summary">
-            <div className="mock-summary__score">
-              <span>Overall practice score</span>
-              <strong>{overallScore === null ? "—" : overallScore.toFixed(1)}<small>/10</small></strong>
-              <p>AI-generated practice feedback, not a prediction of interview performance.</p>
+          {stage === "summary" && (
+            <div className="mock-summary__footer-end">
+              <SplitButton onClick={closeInterview}>Finish practice</SplitButton>
             </div>
-            <section>
-              <h3>Your strongest answers</h3>
-              {strongestAnswers.length ? (
-                <ol className="mock-summary__strongest">
-                  {strongestAnswers.map((entry) => (
-                    <li key={`${entry.question.questionType}-${entry.question.questionIndex}`}>
-                      <strong>{entry.feedback.score.toFixed(1)} / 10</strong>
-                      <span>{entry.question.question}</span>
-                    </li>
-                  ))}
-                </ol>
-              ) : <p>No evaluated answers are available in this session.</p>}
-            </section>
-            <FeedbackList title="Areas to improve" items={improvementAreas} emptyText="No recurring improvement areas were identified." />
-            <FeedbackList title="Recommended topics and next steps" items={nextSteps} emptyText="No revision steps were suggested." />
-            <div className="mock-summary__answers">
-              <h3>Question-by-question review</h3>
-              {questions.map((question, index) => (
-                <details key={`${question.questionType}-${question.questionIndex}`}>
-                  <summary>
-                    <span>Q{index + 1}. {question.question}</span>
-                    <strong>{Number.isFinite(answers[index]?.feedback?.score)
-                      ? `${answers[index].feedback.score.toFixed(1)} / 10`
-                      : "Not evaluated"}</strong>
-                  </summary>
-                  <p><b>Your answer:</b> {answers[index]?.answer || "No answer recorded."}</p>
-                  {answers[index]?.feedback && (
-                    <p><b>Suggested answer:</b> {answers[index].feedback.improvedSampleAnswer}</p>
-                  )}
-                </details>
-              ))}
-            </div>
-            <button className="mock-primary-button" type="button" onClick={closeInterview}>Finish practice</button>
-          </div>
-        )}
-      </section>
+          )}
+        </footer>
+      </motion.section>
     </div>,
     document.body
   );

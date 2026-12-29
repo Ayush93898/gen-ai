@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { Link } from "react-router";
-import Brand from "../../../components/Brand";
+import SiteHeader from "../../../components/SiteHeader";
 import SiteFooter from "../../../components/SiteFooter";
+import SplitButton from "../../../components/SplitButton";
 import { usePageReveal } from "../../../utils/motion";
 
 const faqItems = [
@@ -111,33 +111,6 @@ const pageContent = {
   },
 };
 
-const NAV_PAGES = [
-  { id: "how-it-works", label: "How it works", to: "/how-it-works" },
-  { id: "guide", label: "Guide", to: "/guide" },
-  { id: "faq", label: "FAQ", to: "/faq" },
-  { id: "about", label: "About", to: "/about" },
-];
-
-function PageHeader({ currentPage }) {
-  return (
-    <header className="info-header">
-      <Brand />
-      <nav className="info-header__nav" aria-label="Information pages">
-        {NAV_PAGES.map((item) => (
-          <Link
-            key={item.id}
-            to={item.to}
-            className={currentPage === item.id ? "is-active" : undefined}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
-      <Link className="info-header__link" to="/">Open studio <span aria-hidden="true">→</span></Link>
-    </header>
-  );
-}
-
 function FAQContent() {
   return (
     <div className="faq-list">
@@ -167,7 +140,9 @@ function NotFoundContent() {
         <h2>This page isn’t here</h2>
         <p>The address may have changed, or the page may not exist.</p>
       </div>
-      <p className="info-cta"><Link to="/">Back to Prepwise <span aria-hidden="true">→</span></Link></p>
+      <div className="info-cta">
+        <SplitButton to="/">Back to PrepWise</SplitButton>
+      </div>
     </>
   );
 }
@@ -198,7 +173,7 @@ export default function InfoPage({ page }) {
 
   return (
     <div ref={pageRef} className="info-page page-enter">
-      <PageHeader currentPage={page} />
+      <SiteHeader />
       <main className="info-main">
         <header className="info-hero" data-animate="reveal">
           <span className="eyebrow"><span className="eyebrow__dot" />{eyebrow}</span>
@@ -243,7 +218,9 @@ export default function InfoPage({ page }) {
           )}
         </div>
         {!isNotFound && (
-          <div className="info-cta"><Link to="/">Create an interview plan <span aria-hidden="true">→</span></Link></div>
+          <div className="info-cta">
+            <SplitButton to="/register">Create an interview plan</SplitButton>
+          </div>
         )}
       </main>
       <SiteFooter />

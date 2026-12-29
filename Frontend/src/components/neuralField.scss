@@ -4,9 +4,9 @@
   pointer-events: none;
   overflow: hidden;
   z-index: 0;
-  opacity: 0.72;
-  mask-image: radial-gradient(ellipse at 50% 45%, black 35%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black 35%, transparent 80%);
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse at 50% 45%, black 30%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black 30%, transparent 78%);
 
   canvas {
     display: block;
@@ -17,8 +17,12 @@
 
 .neural-field--fallback {
   background:
-    radial-gradient(circle at 30% 35%, rgba(135, 91, 255, 0.16), transparent 45%),
-    radial-gradient(circle at 72% 60%, rgba(103, 232, 249, 0.1), transparent 42%);
+    radial-gradient(circle at 30% 35%, rgba(37, 99, 235, 0.12), transparent 45%),
+    radial-gradient(circle at 72% 60%, rgba(56, 189, 248, 0.08), transparent 42%);
+}
+
+[data-theme="light"] .neural-field {
+  opacity: 0.22;
 }
 
 @media (max-width: 680px) {

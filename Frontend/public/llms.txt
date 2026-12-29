@@ -1,0 +1,15 @@
+# PrepWise
+
+> AI-powered interview preparation workspace that turns a resume and job description into a role alignment score, prioritized skill gaps, tailored technical and behavioral questions, STAR answer coaching, timed mock interviews, and an ATS-aligned resume PDF export.
+
+## Main Routes
+- `/`: Product overview (or authenticated workspace when signed in)
+- `/login`: Sign in
+- `/register`: Create account
+- `/how-it-works`: Step-by-step preparation workflow
+- `/guide`: Practical interview preparation guide
+- `/faq`: Frequently asked questions
+- `/about`: About PrepWise
+- `/privacy`: Privacy policy
+- `/terms`: Terms of service
+- `/contact`: Contact information

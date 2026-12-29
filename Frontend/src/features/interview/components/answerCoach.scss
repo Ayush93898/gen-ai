@@ -1,18 +1,22 @@
 .practice-answer-button {
   justify-self: start;
-  min-height: 32px;
-  padding: 0 10px;
-  color: #D7C7FF;
-  background: rgba(139, 92, 246, 0.08);
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  border-radius: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  color: var(--color-heading);
+  background: transparent;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0;
   cursor: pointer;
-  font-size: 0.65rem;
-  font-weight: 630;
+  font-family: var(--font-narrow);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 
   &:hover {
-    background: rgba(139, 92, 246, 0.14);
-    border-color: rgba(139, 92, 246, 0.35);
+    color: var(--btn-ink);
+    background: var(--btn-bg);
+    border-color: var(--btn-bg);
   }
 }
 
@@ -20,10 +24,10 @@
   display: grid;
   gap: 12px;
   margin-top: 13px;
-  padding: 14px;
-  background: rgba(8, 8, 13, 0.4);
-  border: 1px solid rgba(139, 92, 246, 0.16);
-  border-radius: 12px;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0;
 }
 
 .answer-coach__form {
@@ -33,7 +37,7 @@
   label {
     display: grid;
     gap: 8px;
-    color: #e8e4ed;
+    color: var(--color-heading);
     font-size: 0.72rem;
     font-weight: 620;
   }
@@ -43,7 +47,7 @@
     min-height: 120px;
     padding: 11px 12px;
     color: var(--color-text);
-    background: rgba(6, 6, 10, 0.58);
+    background: var(--color-input-bg);
     border: 1px solid var(--color-border-strong);
     border-radius: 10px;
     outline: none;
@@ -51,9 +55,9 @@
     font-size: 0.73rem;
     line-height: 1.65;
 
-    &:focus { border-color: rgba(139, 92, 246, 0.68); }
+    &:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-ring); }
     &:disabled { opacity: 0.7; }
-    &::placeholder { color: #77737f; }
+    &::placeholder { color: var(--color-subtle); }
   }
 }
 
@@ -69,33 +73,41 @@
     font-variant-numeric: tabular-nums;
   }
 
-  button {
-    min-height: 34px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 0 11px;
-    color: white;
-    background: linear-gradient(110deg, #8B5CF6, #6366F1);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.66rem;
-    font-weight: 640;
+    button {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 16px;
+      color: var(--btn-ink);
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-bg);
+      border-radius: 0;
+      cursor: pointer;
+      font-family: var(--font-narrow);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
 
-    &:disabled { opacity: 0.56; cursor: wait; }
-  }
+      &:hover:not(:disabled) {
+        background: var(--color-accent);
+        border-color: var(--color-accent);
+        color: #171410;
+      }
+      &:disabled { opacity: 0.56; cursor: wait; }
+    }
 }
 
 .answer-coach__error {
   margin: 0;
   padding: 9px 10px;
-  color: #ffadb0;
-  background: rgba(255, 126, 131, 0.08);
-  border: 1px solid rgba(255, 126, 131, 0.2);
-  border-radius: 8px;
-  font-size: 0.68rem;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-border);
+  border-radius: 0;
+  font-size: 0.72rem;
 }
 
 .answer-coach__feedback {
@@ -107,7 +119,7 @@
   > h4,
   section h4 {
     margin: 0;
-    color: #f0edf4;
+    color: var(--color-heading);
     font-size: 0.71rem;
     font-weight: 670;
   }
@@ -140,7 +152,7 @@
 
   article {
     padding: 9px;
-    background: rgba(255, 255, 255, 0.025);
+    background: var(--color-pill-bg);
     border: 1px solid var(--color-border);
     border-radius: 8px;
 
@@ -150,7 +162,7 @@
     }
 
     strong {
-      color: #D7C7FF;
+      color: var(--color-accent-text);
       font-size: 0.65rem;
     }
 
@@ -177,11 +189,11 @@
 
 .answer-coach__feedback blockquote {
   margin: 0;
-  padding: 10px 11px;
-  color: #e3dfe8;
-  background: rgba(255, 255, 255, 0.025);
-  border-left: 2px solid #ff6a9f;
-  border-radius: 0 7px 7px 0;
+  padding: 11px 13px;
+  color: var(--color-text);
+  background: var(--color-pill-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
   font-size: 0.68rem;
   line-height: 1.7;
   white-space: pre-line;

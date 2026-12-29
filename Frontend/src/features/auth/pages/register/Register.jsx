@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "react-router";
 import { useState } from "react";
-import AuthLayout from "../../components/AuthLayout";
+import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import SplitButton from "../../../../components/SplitButton";
 import { useAuth } from "../../hooks/useAuth";
-import "../../style/auth.scss";
 
 export default function Register() {
   const { loading, handleRegister } = useAuth();
@@ -10,6 +10,7 @@ export default function Register() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = async (event) => {
@@ -25,66 +26,97 @@ export default function Register() {
   };
 
   return (
-    <AuthLayout
-      eyebrow="Get started"
-      title="Make room for your next opportunity."
-      description="Create an account to save interview plans and keep your preparation in one place."
-    >
+    <>
+      <div className="auth-card__heading">
+        <span className="auth-card__eyebrow">Get started</span>
+        <h2>Make room for your next opportunity.</h2>
+        <p>Create an account to save interview plans and keep your preparation in one place.</p>
+      </div>
+
       <form className="auth-form" onSubmit={handleSubmit}>
         {error && <p className="auth-error" role="alert">{error}</p>}
         <div className="auth-field">
           <label htmlFor="register-username">Name</label>
-          <input
-            id="register-username"
-            autoComplete="username"
-            type="text"
-            placeholder="Your name"
-            value={username}
-            onChange={(event) => {
-              setUsername(event.target.value);
-              if (error) setError("");
-            }}
-            required
-          />
+          <div className="auth-input-wrap">
+            <User className="auth-input-icon" size={15} strokeWidth={1.7} aria-hidden="true" />
+            <input
+              id="register-username"
+              name="username"
+              autoComplete="name"
+              type="text"
+              placeholder="Your name"
+              value={username}
+              onChange={(event) => {
+                setUsername(event.target.value);
+                if (error) setError("");
+              }}
+              required
+            />
+            <i className="auth-input-line" aria-hidden="true" />
+          </div>
         </div>
         <div className="auth-field">
           <label htmlFor="register-email">Email address</label>
-          <input
-            id="register-email"
-            autoComplete="email"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              if (error) setError("");
-            }}
-            required
-          />
+          <div className="auth-input-wrap">
+            <Mail className="auth-input-icon" size={15} strokeWidth={1.7} aria-hidden="true" />
+            <input
+              id="register-email"
+              name="email"
+              autoComplete="email"
+              spellCheck={false}
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                if (error) setError("");
+              }}
+              required
+            />
+            <i className="auth-input-line" aria-hidden="true" />
+          </div>
         </div>
         <div className="auth-field">
           <label htmlFor="register-password">Password</label>
-          <input
-            id="register-password"
-            autoComplete="new-password"
-            type="password"
-            placeholder="At least 8 characters"
-            value={password}
-            onChange={(event) => {
-              setPassword(event.target.value);
-              if (error) setError("");
-            }}
-            minLength={8}
-            required
-          />
+          <div className="auth-input-wrap auth-password-wrap">
+            <Lock className="auth-input-icon" size={15} strokeWidth={1.7} aria-hidden="true" />
+            <input
+              id="register-password"
+              name="password"
+              autoComplete="new-password"
+              type={showPassword ? "text" : "password"}
+              placeholder="At least 8 characters"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                if (error) setError("");
+              }}
+              minLength={8}
+              required
+            />
+            <button
+              type="button"
+              className="auth-password-toggle"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+            </button>
+            <i className="auth-input-line" aria-hidden="true" />
+          </div>
         </div>
-        <button className="auth-submit" type="submit" disabled={loading} aria-busy={loading}>
-          {loading && <span className="button-spinner" aria-hidden="true" />}
-          {loading ? "Creating account..." : "Create account"}
-          {!loading && <span aria-hidden="true">→</span>}
-        </button>
+        <SplitButton
+          type="submit"
+          className="auth-submit-cta"
+          disabled={loading}
+          loading={loading}
+        >
+          {loading ? "Creating account…" : "Create account"}
+        </SplitButton>
       </form>
-      <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
-    </AuthLayout>
+      <p className="auth-switch">
+        Already have an account? <Link to="/login">Sign in</Link>
+      </p>
+    </>
   );
 }

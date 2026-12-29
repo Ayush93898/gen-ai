@@ -1,7 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import {
+  AlertCircle,
+  ArrowLeft,
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  Code2,
+  Download,
+  MessageSquareText,
+  Play,
+  Printer,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
 import Brand from "../../../components/Brand";
 import SiteFooter from "../../../components/SiteFooter";
+import SplitButton from "../../../components/SplitButton";
+import ThemeToggle from "../../../components/ThemeToggle";
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import { useInterview } from "../hooks/useInterview.js";
 import AnswerCoach from "../components/AnswerCoach.jsx";
@@ -11,21 +27,9 @@ import { usePageReveal } from "../../../utils/motion";
 import "../style/interview.scss";
 
 const NAV_ITEMS = [
-  {
-    id: "technical",
-    label: "Technical questions",
-    icon: <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-12-4 14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>,
-  },
-  {
-    id: "behavioral",
-    label: "Behavioral questions",
-    icon: <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-7.5A7.5 7.5 0 1 1 20 11.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M8 11h.01M12 11h.01M16 11h.01" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>,
-  },
-  {
-    id: "roadmap",
-    label: "Preparation roadmap",
-    icon: <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19.5V6.8a2 2 0 0 1 2-2h13.5v13H6a2 2 0 0 0-2 1.7Zm0 0a2 2 0 0 0 2 2h13.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /><path d="M8 9h7M8 12.5h7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>,
-  },
+  { id: "technical", label: "Technical questions", icon: Code2 },
+  { id: "behavioral", label: "Behavioral questions", icon: MessageSquareText },
+  { id: "roadmap", label: "Preparation roadmap", icon: BookOpen },
 ];
 
 function QuestionCard({ item, index, sectionId, interviewId, onEvaluate }) {
@@ -45,7 +49,7 @@ function QuestionCard({ item, index, sectionId, interviewId, onEvaluate }) {
         <span className="question-card__number">{String(index + 1).padStart(2, "0")}</span>
         <span className="question-card__question">{item.question}</span>
         <span className="question-card__chevron" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <ChevronDown size={17} strokeWidth={1.8} />
         </span>
       </button>
       <div className={`question-card__collapse${isOpen ? " question-card__collapse--open" : ""}`} id={answerId} aria-hidden={!isOpen}>
@@ -136,6 +140,7 @@ const Interview = () => {
     }, 4000);
     return () => clearTimeout(timer);
   }, [actionFeedback.success]);
+
   const currentReportError = reportError.reportId === interviewId ? reportError.message : "";
   const currentActionFeedback = actionFeedback.reportId === interviewId ? actionFeedback : { error: "", success: "" };
 
@@ -186,11 +191,33 @@ const Interview = () => {
     }
   };
 
-  if (isLoadingReport || !currentReport && !currentReportError) {
+  const renderTopbar = (showLogout = true) => (
+    <header className="results-topbar">
+      <div className="results-topbar__inner">
+        <Brand />
+        <div className="results-topbar__actions">
+          <Link to="/" className="results-back-link">
+            <ArrowLeft size={14} strokeWidth={1.8} aria-hidden="true" />
+            All plans
+          </Link>
+          <ThemeToggle />
+          {showLogout && (
+            <button className="quiet-button" type="button" onClick={handleSignOut}>Log out</button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+
+  if (isLoadingReport || (!currentReport && !currentReportError)) {
     return (
       <div className="results-shell page-enter">
-        <header className="results-topbar"><Brand /><Link to="/" className="results-back-link">← All plans</Link></header>
-        <main className="results-state"><span className="results-state__spinner" /><h1>Loading your plan</h1><p>We’re retrieving the saved interview report.</p></main>
+        {renderTopbar(false)}
+        <main className="results-state" role="status">
+          <span className="results-state__spinner" aria-hidden="true" />
+          <h1>Loading your plan</h1>
+          <p>Retrieving your saved interview report…</p>
+        </main>
         <SiteFooter />
       </div>
     );
@@ -199,12 +226,16 @@ const Interview = () => {
   if (currentReportError || !currentReport) {
     return (
       <div className="results-shell page-enter">
-        <header className="results-topbar"><Brand /><Link to="/" className="results-back-link">← All plans</Link></header>
+        {renderTopbar(false)}
         <main className="results-state">
-          <span className="results-state__icon" aria-hidden="true">!</span>
+          <span className="results-state__icon" aria-hidden="true">
+            <AlertCircle size={20} strokeWidth={1.8} />
+          </span>
           <h1>We couldn’t open this plan</h1>
           <p role="alert">{currentReportError || "Interview plan not found."}</p>
-          <Link className="results-state__button" to="/">Back to your workspace</Link>
+          <div style={{ marginTop: "24px" }}>
+            <SplitButton to="/">Back to your workspace</SplitButton>
+          </div>
         </main>
         <SiteFooter />
       </div>
@@ -221,15 +252,7 @@ const Interview = () => {
 
   return (
     <div ref={pageRef} className="results-shell page-enter">
-      <header className="results-topbar">
-        <div className="results-topbar__inner">
-          <Brand />
-          <div className="results-topbar__actions">
-            <Link to="/" className="results-back-link">← All plans</Link>
-            <button className="quiet-button" type="button" onClick={handleSignOut}>Log out</button>
-          </div>
-        </div>
-      </header>
+      {renderTopbar(true)}
 
       <div className="results-titlebar" data-animate="reveal">
         <div>
@@ -243,6 +266,7 @@ const Interview = () => {
             type="button"
             onClick={handlePrintPrepPack}
           >
+            <Printer size={14} strokeWidth={1.7} aria-hidden="true" />
             Print prep pack
           </button>
           <button
@@ -251,6 +275,7 @@ const Interview = () => {
             onClick={() => setIsMockInterviewOpen(true)}
             disabled={!technicalQuestions.length && !behavioralQuestions.length}
           >
+            <Play size={14} strokeWidth={1.7} aria-hidden="true" />
             Start mock interview
           </button>
           <button
@@ -260,10 +285,12 @@ const Interview = () => {
             disabled={isDownloadingResume}
             aria-busy={isDownloadingResume}
           >
-            {isDownloadingResume ? <span className="button-spinner" aria-hidden="true" /> : (
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v3h16v-3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {isDownloadingResume ? (
+              <span className="button-spinner" aria-hidden="true" />
+            ) : (
+              <Download size={15} strokeWidth={1.8} aria-hidden="true" />
             )}
-            {isDownloadingResume ? "Preparing PDF..." : "Download resume"}
+            {isDownloadingResume ? "Preparing PDF…" : "Download resume"}
           </button>
         </div>
       </div>
@@ -295,21 +322,28 @@ const Interview = () => {
       <main className="results-layout">
         <nav className="results-nav" aria-label="Interview plan sections">
           <span className="results-nav__label">Your plan</span>
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`results-nav__item${activeNav === item.id ? " results-nav__item--active" : ""}`}
-              aria-current={activeNav === item.id ? "page" : undefined}
-              onClick={() => setActiveNav(item.id)}
-            >
-              <span className="results-nav__icon">{item.icon}</span>
-              <span>{item.label}</span>
-              <span className="results-nav__arrow" aria-hidden="true">›</span>
-            </button>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`results-nav__item${activeNav === item.id ? " results-nav__item--active" : ""}`}
+                aria-current={activeNav === item.id ? "page" : undefined}
+                onClick={() => setActiveNav(item.id)}
+              >
+                <span className="results-nav__icon">
+                  <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
+                </span>
+                <span>{item.label}</span>
+                <span className="results-nav__arrow" aria-hidden="true">
+                  <ChevronRight size={14} strokeWidth={1.8} />
+                </span>
+              </button>
+            );
+          })}
           <div className="results-nav__tip">
-            <span aria-hidden="true">✦</span>
+            <span aria-hidden="true"><Sparkles size={13} strokeWidth={1.7} /></span>
             <p>Take one section at a time. Your plan is here whenever you need it.</p>
           </div>
         </nav>
@@ -364,7 +398,9 @@ const Interview = () => {
         <aside className="results-insights" aria-label="Role alignment insights">
           <section className="score-panel">
             <div className="insight-heading">
-              <span className="insight-heading__icon" aria-hidden="true">✦</span>
+              <span className="insight-heading__icon" aria-hidden="true">
+                <Sparkles size={15} strokeWidth={1.7} />
+              </span>
               <div><h2>Role alignment</h2><p>Based on your report</p></div>
             </div>
             <div className={`score-ring ${scoreColor}`} style={{ "--score": `${score ?? 0}%` }} role="img" aria-label={score === null ? "Match score not available" : `Match score ${score} percent`}>
@@ -381,7 +417,9 @@ const Interview = () => {
 
           <section className="skills-panel">
             <div className="insight-heading">
-              <span className="insight-heading__icon insight-heading__icon--skills" aria-hidden="true">↗</span>
+              <span className="insight-heading__icon insight-heading__icon--skills" aria-hidden="true">
+                <TrendingUp size={15} strokeWidth={1.7} />
+              </span>
               <div><h2>Focus areas</h2><p>Skills identified in your report</p></div>
             </div>
             {skillGaps.length ? (

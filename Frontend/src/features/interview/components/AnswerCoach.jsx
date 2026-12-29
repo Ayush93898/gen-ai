@@ -71,7 +71,7 @@ export default function AnswerCoach({ interviewId, questionIndex, onEvaluate }) 
               setError("");
             }}
             maxLength={6000}
-            placeholder="Describe a real experience in your own words..."
+            placeholder="Describe a real experience in your own words…"
             required
             disabled={isEvaluating}
           />
@@ -80,7 +80,7 @@ export default function AnswerCoach({ interviewId, questionIndex, onEvaluate }) 
           <span>{answer.length.toLocaleString()} / 6,000</span>
           <button type="submit" disabled={!answer.trim() || isEvaluating} aria-busy={isEvaluating}>
             {isEvaluating && <span className="button-spinner" aria-hidden="true" />}
-            {isEvaluating ? "Reviewing answer..." : feedback ? "Evaluate again" : "Get STAR feedback"}
+            {isEvaluating ? "Reviewing answer…" : feedback ? "Evaluate again" : "Get STAR feedback"}
           </button>
         </div>
       </form>
