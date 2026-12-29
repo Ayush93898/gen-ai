@@ -52,6 +52,44 @@
     --toast-soft: var(--color-danger-soft);
     --toast-border: var(--color-danger-border);
   }
+
+  &--loading {
+    --toast-accent: var(--color-accent);
+    --toast-soft: var(--color-accent-soft);
+    --toast-border: var(--color-accent-border);
+  }
+}
+
+.pw-toast__pulse-icon {
+  animation: pw-toast-bounce 1.2s ease-in-out infinite;
+}
+
+.pw-toast__indeterminate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-border);
+  overflow: hidden;
+
+  i {
+    display: block;
+    width: 42%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--toast-accent), transparent);
+    animation: pw-toast-slide 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes pw-toast-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2px); }
+}
+
+@keyframes pw-toast-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(250%); }
 }
 
 .pw-toast__icon {

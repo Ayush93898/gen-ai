@@ -1260,24 +1260,32 @@
 @media (max-width: 900px) {
   .app-header__inner {
     flex-wrap: wrap;
-    padding: 12px 20px;
+    padding: 12px 18px;
     gap: 10px;
   }
 
   .app-header__nav {
     order: 3;
     width: 100%;
-    justify-content: center;
-    overflow-x: auto;
-    scrollbar-width: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
 
-    &::-webkit-scrollbar {
-      display: none;
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 6px;
+      text-align: center;
+      white-space: nowrap;
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
     }
   }
 
   .home-main {
-    padding-top: 28px;
+    padding-top: 24px;
   }
 
   .workspace-grid {
@@ -1285,28 +1293,32 @@
   }
 
   .workspace-textarea--job {
-    min-height: 230px;
+    min-height: 220px;
   }
 }
 
 @media (max-width: 620px) {
   .home-container {
-    padding: 0 16px;
+    padding: 0 14px;
   }
 
   .app-header__inner {
     min-height: 0;
-    padding: 10px 16px 12px;
+    padding: 10px 14px 12px;
   }
 
   .app-header__nav a {
-    padding: 5px 10px;
-    font-size: 0.73rem;
-    white-space: nowrap;
+    font-size: 0.66rem;
+    letter-spacing: 0.05em;
   }
 
   .app-header__actions {
-    gap: 10px;
+    gap: 8px;
+  }
+
+  .quiet-button {
+    min-height: 38px;
+    padding: 0 12px;
   }
 
   .user-chip {
@@ -1314,12 +1326,12 @@
   }
 
   .home-main {
-    padding: 26px 0 55px;
+    padding: 20px 0 48px;
   }
 
   .home-intro {
     grid-template-columns: 1fr;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
   }
 
   .home-intro__aside {
@@ -1328,58 +1340,98 @@
   }
 
   .home-dial-card {
-    padding: 18px 20px;
+    padding: 16px 18px;
+    gap: 16px;
+  }
+
+  .home-dial-wrap,
+  .home-dial {
+    width: 92px;
+    height: 92px;
+  }
+
+  .home-dial__center strong {
+    font-size: 1.25rem;
   }
 
   .home-latest {
-    padding: 12px 20px;
+    padding: 12px 18px;
   }
 
   .home-intro__copy {
-    padding: 24px 20px;
+    padding: 22px 18px;
   }
 
   .home-intro__copy h1 {
-    font-size: clamp(2.25rem, 10vw, 3.2rem);
+    font-size: clamp(2.1rem, 9.5vw, 3rem);
   }
 
   .home-intro__copy>p {
     font-size: 0.9rem;
   }
 
+  .home-intro__actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+
+    .fw-cta {
+      width: 100%;
+
+      .fw-cta__label {
+        flex: 1;
+      }
+    }
+  }
+
+  .home-intro__ghost-link {
+    align-self: flex-start;
+  }
+
   .workspace-card {
-    padding: 22px 16px;
+    padding: 20px 15px;
     border-radius: 0;
   }
 
   .workspace-card__heading {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .workspace-card__heading h2 {
-    font-size: 1.28rem;
+    font-size: 1.26rem;
   }
 
   .workspace-panel {
-    padding: 16px;
+    padding: 14px;
   }
 
   .workspace-textarea--job {
-    min-height: 210px;
+    min-height: 196px;
   }
 
   .field-meta {
-    font-size: 0.63rem;
+    font-size: 0.65rem;
+    flex-wrap: wrap;
+    gap: 4px 12px;
   }
 
   .workspace-card__footer {
     align-items: stretch;
     flex-direction: column;
-    gap: 15px;
+    gap: 14px;
+
+    .fw-cta {
+      width: 100%;
+
+      .fw-cta__label {
+        flex: 1;
+      }
+    }
   }
 
   .workspace-card__footer>p {
-    font-size: 0.69rem;
+    font-size: 0.72rem;
   }
 
   .generate-button {
@@ -1387,21 +1439,47 @@
   }
 
   .recent-section {
-    margin-top: 40px;
+    margin-top: 34px;
   }
 
   .recent-section__heading h2 {
-    font-size: 1.3rem;
+    font-size: 1.28rem;
   }
 
   .reports-grid {
     grid-template-columns: 1fr;
   }
+
+  .report-card__delete {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 420px) {
+  .report-card {
+    padding: 6px;
+    gap: 4px;
+  }
+
+  .report-card__main {
+    padding: 8px 6px;
+    gap: 10px;
+  }
+
+  .report-card__icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .report-card__arrow {
+    display: none;
+  }
 }
 
 @media (max-width: 380px) {
   .workspace-panel {
-    padding: 13px;
+    padding: 12px;
   }
 
   .section-heading>div {

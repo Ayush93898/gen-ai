@@ -1,4 +1,3 @@
-
 const escapeHtml = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (character) => {
     const entities = {
@@ -18,23 +17,37 @@ const listSection = (title, items, renderItem) => {
   }
 
   return `
-    <section>
-      <h2>${escapeHtml(title)}</h2>
+    <section class="section">
+      <h2 class="section-title">${escapeHtml(title)}</h2>
       ${items.map(renderItem).join("")}
     </section>
   `;
 };
 
 const renderResumeHtml = (resume) => {
-  const contact = (resume.contact || []).map(escapeHtml).join(" | ");
+  const displayName = resume.fullName?.trim() || "Resume";
+  const contactItems = (resume.contact || []).filter((item) => String(item ?? "").trim());
+  const skills = (resume.skills || []).filter((item) => String(item ?? "").trim());
+  const certifications = (resume.certifications || []).filter((item) => String(item ?? "").trim());
 
-  const skillsSection = resume.skills?.length
+  const skillsSection = skills.length
     ? `
-      <section>
-        <h2>Technical Skills</h2>
-        <p class="skills">
-          ${resume.skills.map(escapeHtml).join(" • ")}
-        </p>
+      <section class="section">
+        <h2 class="section-title">Technical Skills</h2>
+        <div class="skills-grid">
+          ${skills.map((skill) => `<span class="skill-chip">${escapeHtml(skill)}</span>`).join("")}
+        </div>
+      </section>
+    `
+    : "";
+
+  const certificationsSection = certifications.length
+    ? `
+      <section class="section">
+        <h2 class="section-title">Certifications</h2>
+        <ul class="cert-list">
+          ${certifications.map((cert) => `<li>${escapeHtml(cert)}</li>`).join("")}
+        </ul>
       </section>
     `
     : "";
@@ -43,15 +56,12 @@ const renderResumeHtml = (resume) => {
 <html lang="en">
   <head>
     <meta charset="utf-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>${escapeHtml(resume.fullName || "Resume")}</title>
-
+    <title>${escapeHtml(displayName)}</title>
     <style>
       @page {
         size: A4;
-        margin: 18mm;
+        margin: 15mm 16mm;
       }
 
       * {
@@ -59,83 +69,205 @@ const renderResumeHtml = (resume) => {
       }
 
       body {
-        color: #20252b;
-        font-family: Arial, sans-serif;
-        font-size: 10.5pt;
-        line-height: 1.45;
+        margin: 0;
+        color: #1F1B16;
+        background: #FFFFFF;
+        font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        font-size: 9.5pt;
+        line-height: 1.48;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .doc-header {
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+        border-bottom: 2px solid #1F1B16;
+      }
+
+      .doc-header__top {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
       }
 
       h1 {
-        font-size: 22pt;
         margin: 0;
-      }
-
-      h2 {
-        border-bottom: 1px solid #667085;
-        font-size: 12pt;
-        margin: 18px 0 8px;
-        padding-bottom: 3px;
-        text-transform: uppercase;
-      }
-
-      h3 {
-        font-size: 10.5pt;
-        margin: 8px 0 2px;
-      }
-
-      p {
-        margin: 4px 0;
-      }
-
-      ul {
-        margin: 4px 0 8px;
-        padding-left: 18px;
-      }
-
-      li {
-        margin: 2px 0;
+        color: #171410;
+        font-size: 24pt;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.08;
       }
 
       .headline {
-        font-size: 12pt;
-        font-weight: bold;
-        margin-top: 4px;
+        margin: 0;
+        color: #8A5A10;
+        font-size: 10.5pt;
+        font-weight: 600;
+        letter-spacing: 0.01em;
       }
 
       .contact {
-        color: #475467;
-        margin-top: 5px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        margin: 9px 0 0;
+        color: #524A3E;
+        font-size: 8.6pt;
       }
 
-      .dates {
-        color: #475467;
-        float: right;
-        font-weight: normal;
+      .contact span {
+        position: relative;
       }
 
-      .skills {
-        line-height: 1.8;
-        margin: 4px 0 8px;
+      .contact span:not(:last-child)::after {
+        content: "|";
+        position: absolute;
+        right: -9px;
+        color: #C4B8A5;
       }
 
-      section {
+      .section {
+        margin-bottom: 16px;
         break-inside: auto;
         page-break-inside: auto;
       }
 
-      article {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
-
-      h2 {
+      .section-title {
+        position: relative;
+        margin: 0 0 9px;
+        padding-bottom: 4px;
+        color: #171410;
+        font-size: 8.6pt;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        border-bottom: 1px solid #D9CFC0;
         break-after: avoid;
         page-break-after: avoid;
       }
 
-      p, li {
+      .section-title::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 34px;
+        height: 1.5px;
+        background: #9A6716;
+      }
+
+      .summary {
+        margin: 0;
+        color: #2E2922;
+        font-size: 9.4pt;
+        line-height: 1.55;
+      }
+
+      .skills-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .skill-chip {
+        padding: 3px 9px;
+        color: #27221A;
+        background: #F6F1E7;
+        border: 0.75pt solid #DED3C1;
+        font-size: 8.4pt;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+
+      .entry {
+        margin-bottom: 11px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .entry:last-child {
+        margin-bottom: 0;
+      }
+
+      .entry__row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .entry__title {
+        margin: 0;
+        color: #171410;
+        font-size: 9.8pt;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .entry__dates {
+        flex: 0 0 auto;
+        color: #665B4A;
+        font-size: 8.3pt;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .entry__subtitle {
+        margin: 1px 0 4px;
+        color: #8A5A10;
+        font-size: 8.9pt;
+        font-weight: 600;
+      }
+
+      .bullets {
+        margin: 4px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .bullets li {
+        position: relative;
+        padding-left: 12px;
+        margin-bottom: 3px;
+        color: #2E2922;
+        font-size: 9.1pt;
+        line-height: 1.46;
         orphans: 2;
         widows: 2;
+      }
+
+      .bullets li::before {
+        content: "▪";
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: #9A6716;
+        font-size: 7.5pt;
+      }
+
+      .cert-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px 18px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .cert-list li {
+        position: relative;
+        padding-left: 11px;
+        color: #2E2922;
+        font-size: 9pt;
+      }
+
+      .cert-list li::before {
+        content: "▪";
+        position: absolute;
+        left: 0;
+        color: #9A6716;
+        font-size: 7.5pt;
       }
 
       @media print {
@@ -146,21 +278,15 @@ const renderResumeHtml = (resume) => {
       }
     </style>
   </head>
-
   <body>
-
-    <header>
-      <h1>${escapeHtml(resume.fullName || "Candidate")}</h1>
-
+    <header class="doc-header">
+      <div class="doc-header__top">
+        <h1>${escapeHtml(displayName)}</h1>
+        ${resume.headline ? `<p class="headline">${escapeHtml(resume.headline)}</p>` : ""}
+      </div>
       ${
-        resume.headline
-          ? `<p class="headline">${escapeHtml(resume.headline)}</p>`
-          : ""
-      }
-
-      ${
-        contact
-          ? `<p class="contact">${contact}</p>`
+        contactItems.length
+          ? `<div class="contact">${contactItems.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</div>`
           : ""
       }
     </header>
@@ -168,9 +294,9 @@ const renderResumeHtml = (resume) => {
     ${
       resume.summary
         ? `
-          <section>
-            <h2>Professional Summary</h2>
-            <p>${escapeHtml(resume.summary)}</p>
+          <section class="section">
+            <h2 class="section-title">Professional Summary</h2>
+            <p class="summary">${escapeHtml(resume.summary)}</p>
           </section>
         `
         : ""
@@ -182,31 +308,15 @@ const renderResumeHtml = (resume) => {
       "Professional Experience",
       resume.experience,
       (item) => `
-        <article>
-          <h3>
-            ${escapeHtml(item.role)}
-            ${
-              item.dates
-                ? `<span class="dates">${escapeHtml(item.dates)}</span>`
-                : ""
-            }
-          </h3>
-
-          ${
-            item.company
-              ? `<p>${escapeHtml(item.company)}</p>`
-              : ""
-          }
-
+        <article class="entry">
+          <div class="entry__row">
+            <h3 class="entry__title">${escapeHtml(item.role)}</h3>
+            ${item.dates ? `<span class="entry__dates">${escapeHtml(item.dates)}</span>` : ""}
+          </div>
+          ${item.company ? `<p class="entry__subtitle">${escapeHtml(item.company)}</p>` : ""}
           ${
             item.bullets?.length
-              ? `
-                <ul>
-                  ${item.bullets
-                    .map((bullet) => `<li>${escapeHtml(bullet)}</li>`)
-                    .join("")}
-                </ul>
-              `
+              ? `<ul class="bullets">${item.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join("")}</ul>`
               : ""
           }
         </article>
@@ -214,21 +324,16 @@ const renderResumeHtml = (resume) => {
     )}
 
     ${listSection(
-      "Projects",
+      "Selected Projects",
       resume.projects,
       (item) => `
-        <article>
-          <h3>${escapeHtml(item.name)}</h3>
-
+        <article class="entry">
+          <div class="entry__row">
+            <h3 class="entry__title">${escapeHtml(item.name)}</h3>
+          </div>
           ${
             item.bullets?.length
-              ? `
-                <ul>
-                  ${item.bullets
-                    .map((bullet) => `<li>${escapeHtml(bullet)}</li>`)
-                    .join("")}
-                </ul>
-              `
+              ? `<ul class="bullets">${item.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join("")}</ul>`
               : ""
           }
         </article>
@@ -239,43 +344,22 @@ const renderResumeHtml = (resume) => {
       "Education",
       resume.education,
       (item) => `
-        <article>
-          <h3>
-            ${escapeHtml(item.degree)}
-            ${
-              item.dates
-                ? `<span class="dates">${escapeHtml(item.dates)}</span>`
-                : ""
-            }
-          </h3>
-
-          ${
-            item.institution
-              ? `<p>${escapeHtml(item.institution)}</p>`
-              : ""
-          }
-
+        <article class="entry">
+          <div class="entry__row">
+            <h3 class="entry__title">${escapeHtml(item.degree)}</h3>
+            ${item.dates ? `<span class="entry__dates">${escapeHtml(item.dates)}</span>` : ""}
+          </div>
+          ${item.institution ? `<p class="entry__subtitle">${escapeHtml(item.institution)}</p>` : ""}
           ${
             item.details?.length
-              ? `
-                <ul>
-                  ${item.details
-                    .map((detail) => `<li>${escapeHtml(detail)}</li>`)
-                    .join("")}
-                </ul>
-              `
+              ? `<ul class="bullets">${item.details.map((detail) => `<li>${escapeHtml(detail)}</li>`).join("")}</ul>`
               : ""
           }
         </article>
       `,
     )}
 
-    ${listSection(
-      "Certifications",
-      resume.certifications,
-      (certification) => `<p>${escapeHtml(certification)}</p>`,
-    )}
-
+    ${certificationsSection}
   </body>
 </html>`;
 };
@@ -284,12 +368,16 @@ async function generateResumePdf(resume) {
   const { default: puppeteer } = await import("puppeteer");
   const launchOptions = {
     headless: true,
-    args: [],
+    args: [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+    ],
   };
 
   if (process.platform !== "win32") {
     const { default: chromium } = await import("@sparticuz/chromium");
-    launchOptions.args = chromium.args;
+    launchOptions.args = [...new Set([...chromium.args, ...launchOptions.args])];
     launchOptions.executablePath = await chromium.executablePath();
     launchOptions.defaultViewport = chromium.defaultViewport;
   }

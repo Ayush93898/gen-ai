@@ -18,6 +18,7 @@ import Brand from "../../../components/Brand";
 import SiteFooter from "../../../components/SiteFooter";
 import SplitButton from "../../../components/SplitButton";
 import ThemeToggle from "../../../components/ThemeToggle";
+import Toast from "../../../components/Toast";
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import { useInterview } from "../hooks/useInterview.js";
 import AnswerCoach from "../components/AnswerCoach.jsx";
@@ -117,7 +118,7 @@ function EmptySection({ children }) {
 
 const Interview = () => {
   const [activeNav, setActiveNav] = useState("technical");
-  const [actionFeedback, setActionFeedback] = useState({ reportId: null, error: "", success: "" });
+  const [toast, setToast] = useState(null);
   const [reportError, setReportError] = useState({ reportId: null, message: "" });
   const [isMockInterviewOpen, setIsMockInterviewOpen] = useState(false);
   const { report, getReportById, isLoadingReport, isDownloadingResume, getResumePdf, evaluateAnswer } = useInterview();
@@ -133,22 +134,21 @@ const Interview = () => {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [interviewId]);
 
-  useEffect(() => {
-    if (!actionFeedback.success) return undefined;
-    const timer = setTimeout(() => {
-      setActionFeedback((prev) => ({ ...prev, success: "" }));
-    }, 4000);
-    return () => clearTimeout(timer);
-  }, [actionFeedback.success]);
-
   const currentReportError = reportError.reportId === interviewId ? reportError.message : "";
-  const currentActionFeedback = actionFeedback.reportId === interviewId ? actionFeedback : { error: "", success: "" };
 
   useEffect(() => {
     getReportById(interviewId).catch((error) => {
+      const message = error.response?.data?.message || error.message || "Could not load this interview plan.";
       setReportError({
         reportId: interviewId,
-        message: error.response?.data?.message || error.message || "Could not load this interview plan.",
+        message,
+      });
+      setToast({
+        id: Date.now(),
+        tone: "error",
+        title: "Network error",
+        message,
+        duration: 4600,
       });
     });
   }, [interviewId, getReportById]);
@@ -156,13 +156,35 @@ const Interview = () => {
   const handleDownloadResume = async () => {
     if (downloadLock.current || isDownloadingResume) return;
     downloadLock.current = true;
-    setActionFeedback({ reportId: interviewId, error: "", success: "" });
+    setToast({
+      id: Date.now(),
+      tone: "loading",
+      title: "Preparing PDF",
+      message: "Generating your ATS-friendly resume. This can take a few seconds…",
+      autoDismiss: false,
+    });
 
     try {
       await getResumePdf(interviewId);
-      setActionFeedback({ reportId: interviewId, error: "", success: "Your PDF download has started." });
+      setToast({
+        id: Date.now(),
+        tone: "success",
+        title: "Resume ready",
+        message: "Your PDF download has started.",
+        duration: 4200,
+      });
     } catch (error) {
-      setActionFeedback({ reportId: interviewId, error: error.message || "Could not download the resume.", success: "" });
+      const rawMessage = error.message || "Could not download the resume.";
+      const isNetwork = /network|timeout|econn|fetch/i.test(rawMessage);
+      setToast({
+        id: Date.now(),
+        tone: "error",
+        title: isNetwork ? "Network error" : "Download failed",
+        message: isNetwork
+          ? "Could not reach the server. Check your connection and try again."
+          : rawMessage,
+        duration: 4800,
+      });
     } finally {
       downloadLock.current = false;
     }
@@ -187,7 +209,13 @@ const Interview = () => {
       await handleLogout();
       navigate("/login", { replace: true });
     } catch (error) {
-      setActionFeedback({ reportId: interviewId, error: error.message || "Could not log out.", success: "" });
+      setToast({
+        id: Date.now(),
+        tone: "error",
+        title: "Sign out failed",
+        message: error.message || "Could not log out.",
+        duration: 4500,
+      });
     }
   };
 
@@ -213,10 +241,20 @@ const Interview = () => {
     return (
       <div className="results-shell page-enter">
         {renderTopbar(false)}
-        <main className="results-state" role="status">
-          <span className="results-state__spinner" aria-hidden="true" />
-          <h1>Loading your plan</h1>
-          <p>Retrieving your saved interview report…</p>
+        <main className="results-state" role="status" aria-live="polite">
+          <div className="results-state__frame">
+            <div className="results-state__orbit" aria-hidden="true">
+              <i className="results-state__ring results-state__ring--outer" />
+              <i className="results-state__ring results-state__ring--inner" />
+              <span className="results-state__core" />
+            </div>
+            <span className="results-state__eyebrow">PrepWise Studio</span>
+            <h1>Loading your <span>plan</span></h1>
+            <p>Retrieving your saved interview report, questions, and preparation roadmap…</p>
+            <div className="results-state__bar" aria-hidden="true">
+              <i />
+            </div>
+          </div>
         </main>
         <SiteFooter />
       </div>
@@ -295,20 +333,6 @@ const Interview = () => {
         </div>
       </div>
 
-      {currentActionFeedback.error && <p className="results-alert" role="alert">{currentActionFeedback.error}</p>}
-      {currentActionFeedback.success && (
-        <div className="results-success" role="status">
-          <span>{currentActionFeedback.success}</span>
-          <button
-            type="button"
-            className="results-success__close"
-            aria-label="Dismiss notification"
-            onClick={() => setActionFeedback((prev) => ({ ...prev, success: "" }))}
-          >
-            ×
-          </button>
-        </div>
-      )}
       {isMockInterviewOpen && (
         <MockInterview
           interviewId={interviewId}
@@ -437,6 +461,7 @@ const Interview = () => {
         </aside>
       </main>
       <SiteFooter />
+      <Toast toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 };

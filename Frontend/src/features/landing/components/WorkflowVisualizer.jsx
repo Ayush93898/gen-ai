@@ -40,7 +40,7 @@ const STAGES = [
       "How would you design an idempotent webhook processor under burst load?",
       "Tell me about a time you resolved a production bottleneck under pressure.",
     ],
-    roadmap: "5-day roadmap · STAR Answer Coach · ATS PDF Export",
+    roadmap: "7-day roadmap · STAR Answer Coach · ATS PDF Export",
   },
 ];
 

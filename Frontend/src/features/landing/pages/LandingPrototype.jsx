@@ -69,16 +69,16 @@ const STORY_CHAPTERS = [
   {
     index: "04",
     tag: "Your roadmap",
-    sub: "Guided 5-day rehearsal schedule",
+    sub: "Guided 7-day rehearsal schedule",
     title: "Practice calmly until the day of the call.",
     copy: "Move through technical prompts, STAR-coached behavioral stories, timed mock interviews, and export a clean ATS-friendly resume PDF.",
-    meta: "5-day structured plan",
+    meta: "7-day structured plan",
     previewTitle: "Preparation Plan",
     kind: "roadmap",
     steps: [
       { day: "Day 1–2", title: "Technical deep dives", note: "Architecture & trade-offs", active: true },
-      { day: "Day 3", title: "STAR story refinement", note: "Quantify measurable impact", active: false },
-      { day: "Day 4–5", title: "Mock session & ATS PDF", note: "Timed rehearsal & export", active: false },
+      { day: "Day 3–5", title: "STAR story refinement", note: "Quantify measurable impact", active: false },
+      { day: "Day 6–7", title: "Mock session & ATS PDF", note: "Timed rehearsal & export", active: false },
     ],
   },
 ];
@@ -119,7 +119,7 @@ const HERO_VIEWS = {
   },
   roadmap: {
     index: "04",
-    label: "5-Day Roadmap",
+    label: "7-Day Roadmap",
     title: "Structured Prep Plan",
     chip: "Sample schedule",
     rows: [
@@ -354,8 +354,9 @@ export default function LandingPrototype() {
               alt=""
               width="1344"
               height="756"
+              loading="eager"
               fetchPriority="high"
-              decoding="async"
+              decoding="sync"
             />
           </div>
           <div className="fs-hero__scrim" aria-hidden="true" />
@@ -587,7 +588,7 @@ export default function LandingPrototype() {
               alt="Overhead view of a sunlit oak and travertine desk with a matte laptop, cotton resume layout sheets, brass pen, leather folio, and ceramic coffee cup"
               width="1152"
               height="864"
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
           </div>
@@ -652,7 +653,7 @@ export default function LandingPrototype() {
                     { id: "overview", label: "Overview", icon: Target },
                     { id: "technical", label: "Technical Qs", icon: Layers },
                     { id: "behavioral", label: "Behavioral Qs", icon: MessageSquareText },
-                    { id: "roadmap", label: "5-Day Roadmap", icon: Clock },
+                    { id: "roadmap", label: "7-Day Roadmap", icon: Clock },
                   ].map((item) => {
                     const Icon = item.icon;
                     const active = heroView === item.id;

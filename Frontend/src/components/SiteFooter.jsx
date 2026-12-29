@@ -166,7 +166,7 @@ export default function SiteFooter() {
           alt=""
           width="1344"
           height="756"
-          loading="lazy"
+          loading="eager"
           decoding="async"
           aria-hidden="true"
         />

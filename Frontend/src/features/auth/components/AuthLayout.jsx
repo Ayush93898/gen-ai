@@ -61,7 +61,9 @@ export default function AuthLayout() {
             alt=""
             width="864"
             height="1152"
-            decoding="async"
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
             aria-hidden="true"
           />
           <div className="auth-showcase__scrim" aria-hidden="true" />
@@ -101,7 +103,7 @@ export default function AuthLayout() {
                   <div className="auth-preview__meta">
                     <small>Match readiness</small>
                     <strong>Senior Full-Stack Engineer</strong>
-                    <span>Tailored questions · Skill gaps · 5-day roadmap</span>
+                    <span>Tailored questions · Skill gaps · 7-day roadmap</span>
                   </div>
                 </div>
               </div>

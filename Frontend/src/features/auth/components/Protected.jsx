@@ -13,6 +13,7 @@ const Protected = ({ children }) => {
     if (!loading) {
       return undefined;
     }
+    window.scrollTo({ top: 0, behavior: "auto" });
     const timer = setTimeout(() => setSlowLoad(true), 3500);
     return () => {
       clearTimeout(timer);
@@ -25,23 +26,28 @@ const Protected = ({ children }) => {
       <div className="protected-loading">
         <SiteHeader />
         <main role="status" aria-live="polite">
-          <div className="scan-sheet" aria-hidden="true">
-            <div className="scan-sheet__beam" />
-            <div className="scan-sheet__lines">
-              <span className="scan-sheet__line scan-sheet__line--head" />
-              <span className="scan-sheet__line scan-sheet__line--wide" />
-              <span className="scan-sheet__line scan-sheet__line--mid" />
-              <span className="scan-sheet__line scan-sheet__line--short" />
+          <div className="protected-loading__frame">
+            <div className="protected-loading__orbit" aria-hidden="true">
+              <i className="protected-loading__ring protected-loading__ring--outer" />
+              <i className="protected-loading__ring protected-loading__ring--inner" />
+              <span className="protected-loading__core" />
             </div>
-          </div>
-          <h1>{slowLoad ? "Waking up the server…" : "Restoring your session"}</h1>
-          <p>
-            {slowLoad
-              ? "The backend is starting up from sleep. This can take 30–50 seconds on the first visit."
-              : "One moment while we check your sign-in."}
-          </p>
-          <div className="protected-loading__bar" aria-hidden="true">
-            <span />
+            <span className="protected-loading__eyebrow">PrepWise Studio</span>
+            <h1>
+              {slowLoad ? (
+                <>Waking up the <span>server…</span></>
+              ) : (
+                <>Restoring your <span>session</span></>
+              )}
+            </h1>
+            <p>
+              {slowLoad
+                ? "The backend is starting up from sleep. This can take 30–50 seconds on the first visit."
+                : "One moment while we securely verify your sign-in."}
+            </p>
+            <div className="protected-loading__bar" aria-hidden="true">
+              <span />
+            </div>
           </div>
         </main>
         <SiteFooter />
